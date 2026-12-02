@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新聞用例</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="新聞用例">
+<meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #f7f4ec; --card: #ffffff; --ink: #2f2b26; --sub: #8a8377; --line: #e6e1d6;
+    --hl: #ffe04a; --hl-soft: #fff3b0; --chip: #efebe1;
+    --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+    --zh: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b19; --card: #262522; --ink: #ece8df; --sub: #9b958a; --line: #3a3833;
+      --hl: #c9a92a; --hl-soft: #4a4224; --chip: #312f2b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--zh);
+    -webkit-text-size-adjust: 100%; }
+  body { padding: env(safe-area-inset-top) 16px calc(40px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 12px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .05em; }
+  h1 small { font-size: 11px; color: var(--sub); font-weight: 400; margin-left: 6px; }
+  .icon-btn { border: 0; background: none; color: var(--sub); font-size: 20px; padding: 8px; cursor: pointer; }
+
+  .search { display: flex; gap: 8px; }
+  .search input { flex: 1; min-width: 0; font: 18px var(--jp); padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); outline: none; }
+  .search input:focus { border-color: var(--sub); }
+  .search button { font: 600 16px var(--zh); padding: 0 18px; border-radius: 12px; border: 0;
+    background: var(--ink); color: var(--bg); cursor: pointer; }
+
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .chip { font: 14px var(--zh); padding: 7px 12px; border-radius: 999px; border: 0; background: var(--chip);
+    color: var(--ink); cursor: pointer; }
+  .chip.on { background: var(--ink); color: var(--bg); }
+  .chip.jp { font-family: var(--jp); }
+  .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  .label { font-size: 12px; color: var(--sub); margin-right: 2px; }
+
+  .status { font-size: 13px; color: var(--sub); margin: 16px 2px 8px; min-height: 18px; }
+
+  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .box h3 { font-size: 12px; color: var(--sub); margin: 0 0 8px; font-weight: 500; }
+  .box .row { margin-top: 0; }
+  .box .chip { font-size: 13px; padding: 5px 10px; }
+  .box .chip b { font-weight: 400; color: var(--sub); margin-left: 4px; font-size: 11px; }
+  .box .chip.on b { color: var(--bg); opacity: .7; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--sub); }
+  .title { font: 600 15px/1.5 var(--jp); margin: 6px 0 4px; color: var(--ink); text-decoration: none; display: block; }
+  .hit { font: 16px/1.85 var(--jp); padding: 8px 0; border-top: 1px dashed var(--line); cursor: pointer; }
+  .hit:first-of-type { border-top: 0; }
+  .ctx { color: var(--sub); font-size: 14px; display: none; }
+  .hit.open .ctx { display: block; }
+  mark { color: inherit; background: linear-gradient(transparent 52%, var(--hl) 52%); padding: 0 1px; }
+  .note { font-size: 13px; color: var(--sub); padding-top: 6px; }
+  .go { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--ink); text-decoration: none;
+    border-bottom: 1px solid var(--hl); }
+  .hidden { display: none !important; }
+
+  .settings { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 4px 0 12px; }
+  .settings label { font-size: 13px; color: var(--sub); display: block; margin-bottom: 6px; }
+  .settings input { width: 100%; font: 14px ui-monospace, monospace; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .settings .row button { font: 14px var(--zh); }
+
+  .more { display: block; text-align: center; margin: 16px 0; font-size: 14px; color: var(--sub); }
+  .more a { color: var(--ink); }
+
+  @media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>新聞用例<small id="ver"></small></h1>
+    <button class="icon-btn" id="gear" aria-label="設定">⚙︎</button>
+  </header>
+
+  <div class="settings hidden" id="settings">
+    <label for="api">Worker 網址</label>
+    <input id="api" placeholder="https://999glossary.xxx.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="row"><button class="chip on" id="saveApi">儲存</button></div>
+  </div>
+
+  <form class="search" id="form">
+    <input id="q" placeholder="輸入日文單字" autocomplete="off" autocapitalize="off" enterkeyhint="search" lang="ja">
+    <button>搜尋</button>
+  </form>
+
+  <div class="row" id="filters">
+    <span class="label">範圍</span>
+    <button class="chip on" data-mode="all">全部</button>
+    <button class="chip" data-mode="fin">財經</button>
+    <span class="sep"></span>
+    <span class="label">時間</span>
+    <button class="chip on" data-days="0">不限</button>
+    <button class="chip" data-days="7">一週</button>
+    <button class="chip" data-days="30">一個月</button>
+    <button class="chip" data-days="365">一年</button>
+  </div>
+  <div class="row" id="history"></div>
+
+  <div class="status" id="status"></div>
+
+  <div class="bento hidden" id="colloc">
+    <div class="box"><h3>前面常接</h3><div class="row" id="before"></div></div>
+    <div class="box"><h3>後面常接</h3><div class="row" id="after"></div></div>
+  </div>
+
+  <div id="list"></div>
+  <div class="more hidden" id="more"></div>
+</div>
+
+<script>
+const VERSION = 'v1.0.0';
+document.getElementById('ver').textContent = VERSION;
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let API = store.get('ny_api', '');
+let mode = 'all', days = 0;
+let current = { q: '', items: [], results: {} };  // results[url] = {status, hits}
+let filter = null; // {side:'before'|'after', word}
+let runId = 0;
+
+/* ---------- 設定 ---------- */
+$('api').value = API;
+$('gear').onclick = () => $('settings').classList.toggle('hidden');
+$('saveApi').onclick = () => {
+  API = $('api').value.trim().replace(/\/+$/, '');
+  store.set('ny_api', API);
+  $('settings').classList.add('hidden');
+  status(API ? '已儲存' : '');
+};
+if (!API) $('settings').classList.remove('hidden');
+
+/* ---------- 篩選 ---------- */
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.mode) {
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+    if (current.q) search(current.q);
+  } else {
+    days = +b.dataset.days;
+    document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  }
+});
+
+/* ---------- 搜尋紀錄 ---------- */
+function renderHistory() {
+  const h = store.get('ny_hist', []);
+  $('history').innerHTML = h.length ? '<span class="label">最近</span>' : '';
+  h.forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'chip jp'; b.textContent = w;
+    b.onclick = () => { $('q').value = w; search(w); };
+    $('history').appendChild(b);
+  });
+}
+function pushHistory(w) {
+  const h = store.get('ny_hist', []).filter(x => x !== w);
+  h.unshift(w); store.set('ny_hist', h.slice(0, 8)); renderHistory();
+}
+renderHistory();
+
+/* ---------- 搜尋 ---------- */
+$('form').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q); $('q').blur(); };
+
+async function search(q) {
+  if (!API) { $('settings').classList.remove('hidden'); status('先填 Worker 網址'); return; }
+  const id = ++runId;
+  current = { q, items: [], results: {} };
+  filter = null;
+  pushHistory(q);
+  $('list').innerHTML = ''; $('colloc').classList.add('hidden'); $('more').classList.add('hidden');
+  status('找新聞中…');
+
+  let data;
+  try {
+    const r = await fetch(`${API}/news/list?q=${encodeURIComponent(q)}&mode=${mode}`);
+    data = await r.json();
+  } catch { status('連不到 Worker，檢查一下網址'); return; }
+  if (id !== runId) return;
+  if (data.error) { status('錯誤：' + data.error); return; }
+
+  current.items = data.items || [];
+  if (!current.items.length) { status('沒有找到新聞'); showMore(); return; }
+
+  render();
+  // 逐篇抓內文，同時最多 4 篇
+  let i = 0, done = 0;
+  const total = current.items.length;
+  status(`讀文章中… 0 / ${total}`);
+  const worker = async () => {
+    while (i < total && id === runId) {
+      const it = current.items[i++];
+      try {
+        const r = await fetch(`${API}/news/article?url=${encodeURIComponent(it.url)}&q=${encodeURIComponent(q)}`);
+        current.results[it.url] = await r.json();
+      } catch { current.results[it.url] = { status: 'fail', hits: [] }; }
+      if (id !== runId) return;
+      done++;
+      status(`讀文章中… ${done} / ${total}`);
+      render();
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (id !== runId) return;
+  const n = Object.values(current.results).reduce((a, r) => a + (r.hits || []).length, 0);
+  status(`${total} 篇新聞，找到 ${n} 個例句`);
+  showMore();
+}
+
+function showMore() {
+  const q = encodeURIComponent(`"${current.q}"`);
+  $('more').innerHTML = `沒看到想要的？到 <a href="https://news.google.com/search?q=${q}&hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener">Google 新聞</a> 再找`;
+  $('more').classList.remove('hidden');
+}
+
+function status(t) { $('status').textContent = t; }
+
+/* ---------- 搭配（看關鍵字前後接什麼） ---------- */
+const C = '[\\p{Script=Han}\\p{Script=Katakana}ーA-Za-z0-9々]';
+const PART = '(?:から|まで|より|の|に|を|が|は|で|と|も|へ|や|な)';
+const NP = '(?![のなにをがはでともへや])\\p{Script=Hiragana}';
+const W = `${C}+(?:${NP}\\p{Script=Han}+)*`;
+const reAfterP = new RegExp(`^(${PART})(${W})`, 'u');
+const reAfterN = new RegExp(`^(${C}+)(${PART})?`, 'u');
+const reAfterH = /^\p{Script=Hiragana}{1,3}/u;
+const reBefore = new RegExp(`(${C}{1,6})(${PART})$|(${C}{1,4})$`, 'u');
+
+function afterWord(t) {
+  let m = t.match(reAfterP);
+  if (m) {
+    let w = m[1] + m[2];
+    if (m[2].length === 1) {
+      const n = t[w.length];
+      if (n && /\p{Script=Hiragana}/u.test(n) && !'のなにをがはでともへや'.includes(n)) w += n;
+    }
+    return w;
+  }
+  m = t.match(reAfterN);
+  if (m) return m[1].slice(0, 6) + (m[2] || '');
+  m = t.match(reAfterH);
+  return m ? m[0] : '';
+}
+function beforeWord(t) {
+  const m = t.match(reBefore);
+  if (!m) return '';
+  return m[3] ? m[3] : m[1] + m[2];
+}
+function neighbors(sentence, q) {
+  const out = [];
+  let from = 0, pos;
+  while ((pos = sentence.indexOf(q, from)) !== -1) {
+    out.push({
+      before: beforeWord(sentence.slice(Math.max(0, pos - 20), pos)),
+      after: afterWord(sentence.slice(pos + q.length, pos + q.length + 20)),
+    });
+    from = pos + q.length;
+  }
+  return out;
+}
+
+function buildColloc(hitsAll) {
+  const cnt = { before: {}, after: {} };
+  hitsAll.forEach(h => h.nb.forEach(n => {
+    if (n.before) cnt.before[n.before] = (cnt.before[n.before] || 0) + 1;
+    if (n.after) cnt.after[n.after] = (cnt.after[n.after] || 0) + 1;
+  }));
+  ['before', 'after'].forEach(side => {
+    const top = Object.entries(cnt[side]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const box = $(side); box.innerHTML = '';
+    top.forEach(([w, c]) => {
+      const b = document.createElement('button');
+      b.className = 'chip jp' + (filter && filter.side === side && filter.word === w ? ' on' : '');
+      b.innerHTML = side === 'before'
+        ? `${esc(w)}<span style="opacity:.45">${esc(current.q)}</span><b>${c}</b>`
+        : `<span style="opacity:.45">${esc(current.q)}</span>${esc(w)}<b>${c}</b>`;
+      b.onclick = () => {
+        filter = (filter && filter.side === side && filter.word === w) ? null : { side, word: w };
+        render();
+      };
+      box.appendChild(b);
+    });
+  });
+  $('colloc').classList.toggle('hidden', !hitsAll.length);
+}
+
+/* ---------- 畫面 ---------- */
+function render() {
+  const q = current.q.normalize('NFKC');
+  const now = Date.now();
+  const items = current.items.filter(it => !days || !it.date || (now - new Date(it.date)) <= days * 864e5);
+
+  const hitsAll = [];
+  items.forEach(it => {
+    const r = current.results[it.url];
+    (r && r.hits || []).forEach(h => hitsAll.push({ it, h, nb: neighbors(h.hit, q) }));
+  });
+  buildColloc(hitsAll);
+
+  const html = items.map(it => {
+    const r = current.results[it.url];
+    let hits = r ? (r.hits || []) : [];
+    if (filter) hits = hits.filter(h => neighbors(h.hit, q).some(n => n[filter.side] === filter.word));
+    if (filter && !hits.length) return '';
+
+    let body;
+    if (!r) body = '<div class="note">讀取中…</div>';
+    else if (hits.length) body = hits.map(h => `
+      <div class="hit" onclick="this.classList.toggle('open')">
+        <div class="ctx">${esc(h.prev)}</div>
+        <div>${mark(h.hit, q)}</div>
+        <div class="ctx">${esc(h.next)}</div>
+      </div>`).join('');
+    else body = `<div class="note">${reason(r.status)}</div>`;
+
+    return `<div class="card">
+      <div class="meta"><span>${esc(it.source)}</span><span>${fmtDate(it.date)}</span></div>
+      <a class="title" href="${esc(it.url)}" target="_blank" rel="noopener">${mark(it.title, q)}</a>
+      ${body}
+      <a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">看原文 ↗</a>
+    </div>`;
+  }).join('');
+  $('list').innerHTML = html;
+}
+
+function reason(s) {
+  if (s === 'nohit') return '內文抓到了，但沒有這個字（可能只出現在標題或圖片說明）';
+  if (s === 'timeout') return '網站太慢，沒抓到';
+  if (s && s.startsWith('http4')) return '網站擋掉了，可能是付費文章';
+  return '內文抓不到';
+}
+
+function mark(text, q) {
+  const t = esc((text || '').normalize('NFKC')), k = esc(q.normalize('NFKC'));
+  return k ? t.split(k).join(`<mark>${k}</mark>`) : t;
+}
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtDate(d) {
+  if (!d) return '';
+  const x = new Date(d);
+  return `${x.getFullYear()}/${x.getMonth() + 1}/${x.getDate()}`;
+}
+
+// 網址帶 ?q= 可直接搜尋（給 iOS 捷徑用）
+const preset = new URLSearchParams(location.search).get('q');
+if (preset) { $('q').value = preset; search(preset); }
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#f7f4ec"/>
+  <!-- 文字行 -->
+  <rect x="96" y="150" width="250" height="22" rx="11" fill="#c9c3b5"/>
+  <rect x="96" y="214" width="240" height="22" rx="11" fill="#c9c3b5"/>
+  <!-- 螢光筆劃過的那一行 -->
+  <rect x="84" y="262" width="262" height="70" rx="10" fill="#ffe04a"/>
+  <rect x="96" y="286" width="180" height="22" rx="11" fill="#2f2b26"/>
+  <rect x="96" y="374" width="280" height="22" rx="11" fill="#c9c3b5"/>
+  <!-- 螢光筆（筆尖停在劃線尾端） -->
+  <g transform="translate(348 300) rotate(35)">
+    <path d="M-10 -26 h20 l-4 26 h-12 z" fill="#ffe04a"/>
+    <path d="M-28 -60 h56 l-10 34 h-36 z" fill="#2f2b26"/>
+    <rect x="-32" y="-80" width="64" height="20" fill="#ffe04a"/>
+    <rect x="-32" y="-180" width="64" height="102" rx="14" fill="#2f2b26"/>
+  </g>
+</svg>

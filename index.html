@@ -50,6 +50,7 @@
   .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
   .label { font-size: 12px; color: var(--sub); margin-right: 2px; }
 
+  .status:empty { display: none; }
   .status { font-size: 13px; color: var(--sub); margin: 16px 2px 8px; min-height: 18px; }
 
   .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -82,6 +83,11 @@
   .more { display: block; text-align: center; margin: 16px 0; font-size: 14px; color: var(--sub); }
   .more a { color: var(--ink); }
 
+  #home { display: grid; gap: 10px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .links a { font: 14px var(--jp); padding: 7px 12px; border-radius: 999px; background: var(--chip);
+    color: var(--ink); text-decoration: none; }
+  h1 { cursor: pointer; }
   @media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -107,6 +113,7 @@
     <span class="label">範圍</span>
     <button class="chip on" data-mode="all">全部</button>
     <button class="chip" data-mode="fin">財經</button>
+    <button class="chip" data-mode="tw">台灣</button>
     <span class="sep"></span>
     <span class="label">時間</span>
     <button class="chip on" data-days="0">不限</button>
@@ -118,6 +125,12 @@
 
   <div class="status" id="status"></div>
 
+  <div id="home">
+    <div class="box src"><h3>綜合</h3><div class="links" id="srcAll"></div></div>
+    <div class="box src"><h3>財經</h3><div class="links" id="srcFin"></div></div>
+    <div class="box src"><h3>台灣</h3><div class="links" id="srcTw"></div></div>
+  </div>
+
   <div class="bento hidden" id="colloc">
     <div class="box"><h3>前面常接</h3><div class="row" id="before"></div></div>
     <div class="box"><h3>後面常接</h3><div class="row" id="after"></div></div>
@@ -128,7 +141,7 @@
 </div>
 
 <script>
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 document.getElementById('ver').textContent = VERSION;
 
 const $ = id => document.getElementById(id);
@@ -142,6 +155,46 @@ let mode = 'all', days = 0;
 let current = { q: '', items: [], results: {} };  // results[url] = {status, hits}
 let filter = null; // {side:'before'|'after', word}
 let runId = 0;
+
+/* ---------- 首頁：來源網站 ---------- */
+const SOURCES = {
+  srcAll: [
+    ['Google ニュース', 'https://news.google.com/?hl=ja&gl=JP&ceid=JP:ja'],
+    ['Bing ニュース', 'https://www.bing.com/news?cc=JP&setlang=ja'],
+  ],
+  srcFin: [
+    ['日本経済新聞', 'https://www.nikkei.com/'],
+    ['東洋経済オンライン', 'https://toyokeizai.net/'],
+    ['ダイヤモンド・オンライン', 'https://diamond.jp/'],
+    ['ロイター', 'https://jp.reuters.com/'],
+    ['ブルームバーグ', 'https://www.bloomberg.co.jp/'],
+    ['株探', 'https://kabutan.jp/'],
+    ['みんかぶ', 'https://minkabu.jp/'],
+    ['時事ドットコム', 'https://www.jiji.com/'],
+    ['ビジネス+IT', 'https://www.sbbit.jp/'],
+    ['プレジデントオンライン', 'https://president.jp/'],
+    ['Yahoo!ファイナンス', 'https://finance.yahoo.co.jp/'],
+  ],
+  srcTw: [
+    ['フォーカス台湾', 'https://japan.focustaiwan.tw/'],
+  ],
+};
+Object.entries(SOURCES).forEach(([id, list]) => {
+  $(id).innerHTML = list.map(([n, u]) =>
+    `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+});
+function goHome() {
+  runId++;
+  current = { q: '', items: [], results: {} };
+  filter = null;
+  $('q').value = '';
+  $('list').innerHTML = '';
+  $('colloc').classList.add('hidden');
+  $('more').classList.add('hidden');
+  $('home').classList.remove('hidden');
+  status('');
+}
+document.querySelector('h1').onclick = goHome;
 
 /* ---------- 設定 ---------- */
 $('api').value = API;
@@ -195,6 +248,7 @@ async function search(q) {
   filter = null;
   pushHistory(q);
   $('list').innerHTML = ''; $('colloc').classList.add('hidden'); $('more').classList.add('hidden');
+  $('home').classList.add('hidden');
   status('找新聞中…');
 
   let data;
@@ -206,7 +260,11 @@ async function search(q) {
   if (data.error) { status('錯誤：' + data.error); return; }
 
   current.items = data.items || [];
-  if (!current.items.length) { status('沒有找到新聞'); showMore(); return; }
+  if (!current.items.length) {
+    const d = data.diag || {};
+    status(`沒有找到新聞（Bing：${d.bing ?? '?'}／Google：${d.google ?? '?'}）`);
+    showMore(); return;
+  }
 
   render();
   // 逐篇抓內文，同時最多 4 篇
@@ -338,11 +396,12 @@ function render() {
       </div>`).join('');
     else body = `<div class="note">${reason(r.status)}</div>`;
 
+    const link = (r && r.url) || it.url;
     return `<div class="card">
       <div class="meta"><span>${esc(it.source)}</span><span>${fmtDate(it.date)}</span></div>
-      <a class="title" href="${esc(it.url)}" target="_blank" rel="noopener">${mark(it.title, q)}</a>
+      <a class="title" href="${esc(link)}" target="_blank" rel="noopener">${mark(it.title, q)}</a>
       ${body}
-      <a class="go" href="${esc(it.url)}" target="_blank" rel="noopener">看原文 ↗</a>
+      <a class="go" href="${esc(link)}" target="_blank" rel="noopener">看原文 ↗</a>
     </div>`;
   }).join('');
   $('list').innerHTML = html;
@@ -351,6 +410,7 @@ function render() {
 function reason(s) {
   if (s === 'nohit') return '內文抓到了，但沒有這個字（可能只出現在標題或圖片說明）';
   if (s === 'timeout') return '網站太慢，沒抓到';
+  if (s === 'gnews') return 'Google 新聞的連結解不開，點「看原文」直接看';
   if (s && s.startsWith('http4')) return '網站擋掉了，可能是付費文章';
   return '內文抓不到';
 }

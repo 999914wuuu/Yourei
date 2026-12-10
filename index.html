@@ -9,139 +9,199 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="新聞用例">
-<meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fdfcf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@700&family=Shippori+Mincho:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
   :root {
-    --bg: #f7f4ec; --card: #ffffff; --ink: #2f2b26; --sub: #8a8377; --line: #e6e1d6;
-    --hl: #ffe04a; --hl-soft: #fff3b0; --chip: #efebe1;
-    --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
-    --zh: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --paper: #fdfcf8; --ink: #1a1a1a; --sub: #5c5c5c; --rule: #1a1a1a; --hair: #d0ccc2; --dot: #b8b3a8;
+    --hl: #ffe066; --pill: #f1ede3; --pill-on: #1a1a1a; --accent: #b3261e; --ph1: #d9d5cb; --ph2: #cfcabd; --field: #ffffff;
+    --serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --mast: "Kaisei Opti", "Shippori Mincho", serif;
+    --sans: "Noto Sans JP", "Hiragino Sans", "PingFang TC", "Microsoft JhengHei", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1c1b19; --card: #262522; --ink: #ece8df; --sub: #9b958a; --line: #3a3833;
-      --hl: #c9a92a; --hl-soft: #4a4224; --chip: #312f2b;
+      --paper: #161513; --ink: #ece8df; --sub: #a39d92; --rule: #ece8df; --hair: #3a3832; --dot: #4a473f;
+      --hl: #8a7320; --pill: #2a2824; --pill-on: #ece8df; --accent: #e0645b; --ph1: #2a2824; --ph2: #24221f; --field: #1f1e1b;
     }
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--zh);
-    -webkit-text-size-adjust: 100%; }
-  body { padding: env(safe-area-inset-top) 16px calc(40px + env(safe-area-inset-bottom)); }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+  body { padding: env(safe-area-inset-top) 18px calc(40px + env(safe-area-inset-bottom)); }
   .wrap { max-width: 760px; margin: 0 auto; }
-
-  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 12px; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: .05em; }
-  h1 small { font-size: 11px; color: var(--sub); font-weight: 400; margin-left: 6px; }
-  .icon-btn { border: 0; background: none; color: var(--sub); font-size: 20px; padding: 8px; cursor: pointer; }
-
-  .search { display: flex; gap: 8px; }
-  .search input { flex: 1; min-width: 0; font: 18px var(--jp); padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--card); color: var(--ink); outline: none; }
-  .search input:focus { border-color: var(--sub); }
-  .search button { font: 600 16px var(--zh); padding: 0 18px; border-radius: 12px; border: 0;
-    background: var(--ink); color: var(--bg); cursor: pointer; }
-
-  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-  .chip { font: 14px var(--zh); padding: 7px 12px; border-radius: 999px; border: 0; background: var(--chip);
-    color: var(--ink); cursor: pointer; }
-  .chip.on { background: var(--ink); color: var(--bg); }
-  .chip.jp { font-family: var(--jp); }
-  .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
-  .label { font-size: 12px; color: var(--sub); margin-right: 2px; }
-
-  .status:empty { display: none; }
-  .status { font-size: 13px; color: var(--sub); margin: 16px 2px 8px; min-height: 18px; }
-
-  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
-  .box h3 { font-size: 12px; color: var(--sub); margin: 0 0 8px; font-weight: 500; }
-  .box .row { margin-top: 0; }
-  .box .chip { font-size: 13px; padding: 5px 10px; }
-  .box .chip b { font-weight: 400; color: var(--sub); margin-left: 4px; font-size: 11px; }
-  .box .chip.on b { color: var(--bg); opacity: .7; }
-
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--sub); }
-  .title { font: 600 15px/1.5 var(--jp); margin: 6px 0 4px; color: var(--ink); text-decoration: none; display: block; }
-  .hit { font: 16px/1.85 var(--jp); padding: 8px 0; border-top: 1px dashed var(--line); cursor: pointer; }
-  .hit:first-of-type { border-top: 0; }
-  .ctx { color: var(--sub); font-size: 14px; display: none; }
-  .hit.open .ctx { display: block; }
-  mark { color: inherit; background: linear-gradient(transparent 52%, var(--hl) 52%); padding: 0 1px; }
-  .note { font-size: 13px; color: var(--sub); padding-top: 6px; }
-  .go { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--ink); text-decoration: none;
-    border-bottom: 1px solid var(--hl); }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
   .hidden { display: none !important; }
 
-  .settings { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 4px 0 12px; }
-  .settings label { font-size: 13px; color: var(--sub); display: block; margin-bottom: 6px; }
-  .settings input { width: 100%; font: 14px ui-monospace, monospace; padding: 10px; border-radius: 10px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-  .settings .row button { font: 14px var(--zh); }
+  .mast { border-bottom: 3px double var(--rule); padding: 16px 0 10px; }
+  .dateline { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+  .mastrow { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .title { font-family: var(--mast); font-size: 34px; letter-spacing: .12em; margin: 0; cursor: pointer; font-weight: 700; }
+  .sq { width: 44px; height: 44px; border: 1px solid var(--rule); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sq svg { stroke: var(--ink); }
 
-  .more { display: block; text-align: center; margin: 16px 0; font-size: 14px; color: var(--sub); }
-  .more a { color: var(--ink); }
+  .search { display: flex; border: 1.5px solid var(--rule); height: 52px; margin-top: 16px; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: none; padding: 0 14px; font: 500 18px var(--sans); background: var(--field); color: var(--ink); }
+  .search button { width: 76px; border: 0; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 15px; cursor: pointer; }
 
-  #home { display: grid; gap: 10px; }
-  .links { display: flex; flex-wrap: wrap; gap: 6px; }
-  .links a { font: 14px var(--jp); padding: 7px 12px; border-radius: 999px; background: var(--chip);
-    color: var(--ink); text-decoration: none; }
-  h1 { cursor: pointer; }
-  @media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
+  .segs { display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 12px; }
+  .seg { flex: 1 1 auto; min-width: 64px; padding: 11px 8px; border: 0; border-left: 1px solid var(--rule); background: transparent; font-size: 14px; cursor: pointer; }
+  .seg:first-child { border-left: 0; }
+  .seg.on { background: var(--ink); color: var(--paper); }
+  .subrow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+  .label { font-size: 12px; color: var(--sub); margin-right: 4px; }
+  .tlink { border: 0; background: none; padding: 6px 8px; font-size: 13px; color: var(--sub); cursor: pointer; }
+  .tlink.on { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .hist { border: 1px solid var(--hair); background: transparent; padding: 5px 10px; font: 13px var(--sans); cursor: pointer; }
+
+  .status { font-size: 12px; color: var(--sub); margin: 14px 0 0; }
+  .status:empty { display: none; }
+
+  .sec { border-top: 3px solid var(--rule); margin-top: 22px; padding-top: 8px; }
+  .sech { font-family: var(--serif); font-size: 16px; letter-spacing: .1em; margin: 0 0 4px; }
+  .srclink { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px dotted var(--dot); text-decoration: none; font: 15px var(--sans); }
+  .srclink .arrow { margin-left: auto; color: var(--sub); }
+  .fav { width: 16px; height: 16px; border-radius: 3px; flex: 0 0 16px; }
+
+  .topstory { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .kicker { display: flex; align-items: center; gap: 8px; }
+  .badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 2px 6px; }
+  .meta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
+  .toph { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 24px; line-height: 1.45; }
+  .toph a, .headh a { text-decoration: none; }
+  .topimg { aspect-ratio: 16 / 9; background: repeating-linear-gradient(135deg, var(--ph1) 0 10px, var(--ph2) 10px 20px); overflow: hidden; }
+  .topimg img, .headimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cols { column-count: 2; column-gap: 18px; column-rule: 1px solid var(--hair); }
+  @media (max-width: 360px) { .cols { column-count: 1; } }
+  .hit { margin: 0 0 10px; font: 15px/1.9 var(--sans); text-align: justify; break-inside: avoid; cursor: pointer; }
+  .ctx { display: none; color: var(--sub); font-size: 13px; }
+  .hit.open .ctx { display: block; }
+  .hit.open .ctx:empty { display: none; }
+  mark { color: inherit; background: linear-gradient(transparent 58%, var(--hl) 58%); font-weight: 700; padding: 0 1px; }
+  .tag { font-size: 11px; color: var(--sub); border: 1px solid var(--hair); padding: 0 5px; margin-right: 6px; }
+  .note { margin: 0; font-size: 13px; color: var(--sub); }
+  .go { align-self: flex-end; font-size: 13px; padding: 8px 0; text-decoration: none; border-bottom: 1px solid var(--rule); display: inline-block; }
+  .headmain .go { align-self: flex-start; }
+
+  .colloc { border-top: 3px solid var(--rule); margin-top: 22px; padding-top: 10px; }
+  .collochead { display: flex; justify-content: space-between; align-items: baseline; }
+  .collochead h3 { margin: 0; font-family: var(--serif); font-size: 16px; letter-spacing: .1em; }
+  .collochead span { font-size: 12px; color: var(--sub); }
+  .side { font-size: 12px; color: var(--sub); margin: 12px 0 6px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { border: 0; border-radius: 999px; background: var(--pill); padding: 7px 13px; font: 14px var(--sans); cursor: pointer; }
+  .pill span { opacity: .45; }
+  .pill b { font-weight: 500; font-size: 11px; color: var(--sub); margin-left: 4px; }
+  .pill.on { background: var(--pill-on); color: var(--paper); }
+  .pill.on b { color: var(--paper); opacity: .7; }
+  .none { color: var(--sub); }
+
+  .heads { border-top: 3px solid var(--rule); margin-top: 22px; padding-top: 8px; }
+  .heads > h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 16px; letter-spacing: .1em; }
+  .headrow { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+  .num { font-family: var(--serif); font-size: 22px; font-weight: 800; width: 24px; flex: 0 0 24px; line-height: 1.2; }
+  .headmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .headh { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.5; }
+  .headmain .hit { font-size: 14px; margin: 0; }
+  .headimg { width: 76px; height: 76px; flex: 0 0 76px; background: repeating-linear-gradient(135deg, var(--ph1) 0 8px, var(--ph2) 8px 16px); overflow: hidden; }
+
+  .more { text-align: center; margin: 22px 0; font-size: 13px; color: var(--sub); }
+
+  .settings { border: 1.5px solid var(--rule); padding: 14px; margin-top: 14px; }
+  .settings h4 { font-family: var(--serif); font-size: 15px; margin: 0 0 8px; letter-spacing: .08em; }
+  .settings .blk + .blk { border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 14px; }
+  .settings label { display: block; font-size: 12px; color: var(--sub); margin: 8px 0 4px; }
+  .settings input { width: 100%; font: 14px var(--sans); padding: 10px; border: 1px solid var(--hair); background: var(--field); color: var(--ink); }
+  .btn { border: 0; background: var(--ink); color: var(--paper); padding: 10px 16px; font-size: 14px; margin-top: 10px; cursor: pointer; }
+  .srcgroup .g { font-size: 12px; color: var(--sub); margin: 10px 0 2px; }
+  .srcrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dotted var(--dot); }
+  .srcrow .n { flex: 1; min-width: 0; font-size: 14px; }
+  .srcrow .u { display: block; font: 11px ui-monospace, monospace; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .del { border: 1px solid var(--hair); background: transparent; padding: 6px 10px; font-size: 13px; cursor: pointer; min-height: 36px; }
+  .del.armed { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .addrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .addrow .wide { grid-column: 1 / -1; }
+  .msg { font-size: 12px; color: var(--sub); margin-top: 6px; min-height: 16px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>新聞用例<small id="ver"></small></h1>
-    <button class="icon-btn" id="gear" aria-label="設定">⚙︎</button>
+  <header class="mast">
+    <div class="dateline"><span id="today"></span><span id="ver"></span></div>
+    <div class="mastrow">
+      <h1 class="title" id="title">新聞用例</h1>
+      <button class="sq" id="gear" aria-label="設定">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
   </header>
 
   <div class="settings hidden" id="settings">
-    <label for="api">Worker 網址</label>
-    <input id="api" placeholder="https://999glossary.xxx.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <div class="row"><button class="chip on" id="saveApi">儲存</button></div>
+    <div class="blk">
+      <h4>連線</h4>
+      <label for="api">Worker 網址</label>
+      <input id="api" placeholder="https://999glossary.xxx.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="gas">Apps Script 網址</label>
+      <input id="gas" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="btn" id="saveApi">儲存</button>
+    </div>
+    <div class="blk">
+      <h4>來源網站</h4>
+      <div id="srcManage"></div>
+      <div class="addrow">
+        <input id="newName" placeholder="名稱" lang="ja" aria-label="名稱">
+        <input id="newCat" placeholder="分類" list="catList" aria-label="分類">
+        <input id="newUrl" class="wide" placeholder="https://…" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="網址">
+        <datalist id="catList"></datalist>
+      </div>
+      <button class="btn" id="addSrc">新增</button>
+      <div class="msg" id="srcMsg"></div>
+    </div>
   </div>
 
   <form class="search" id="form">
-    <input id="q" placeholder="輸入日文單字" autocomplete="off" autocapitalize="off" enterkeyhint="search" lang="ja">
+    <input id="q" placeholder="輸入日文單字" autocomplete="off" autocapitalize="off" enterkeyhint="search" lang="ja" aria-label="日文單字">
     <button>搜尋</button>
   </form>
 
-  <div class="row" id="filters">
-    <span class="label">範圍</span>
-    <button class="chip on" data-mode="all">全部</button>
-    <button class="chip" data-mode="fin">財經</button>
-    <button class="chip" data-mode="tw">台灣</button>
-    <span class="sep"></span>
-    <span class="label">時間</span>
-    <button class="chip on" data-days="0">不限</button>
-    <button class="chip" data-days="7">一週</button>
-    <button class="chip" data-days="30">一個月</button>
-    <button class="chip" data-days="365">一年</button>
+  <div id="filters">
+    <div class="segs" id="cats"></div>
+    <div class="subrow">
+      <span class="label">時間</span>
+      <button class="tlink on" data-days="0">不限</button>
+      <button class="tlink" data-days="7">一週</button>
+      <button class="tlink" data-days="30">一個月</button>
+      <button class="tlink" data-days="365">一年</button>
+    </div>
   </div>
-  <div class="row" id="history"></div>
+  <div class="subrow" id="history"></div>
 
   <div class="status" id="status"></div>
 
-  <div id="home">
-    <div class="box src"><h3>綜合</h3><div class="links" id="srcAll"></div></div>
-    <div class="box src"><h3>財經</h3><div class="links" id="srcFin"></div></div>
-    <div class="box src"><h3>台灣</h3><div class="links" id="srcTw"></div></div>
-  </div>
+  <div id="home"></div>
 
-  <div class="bento hidden" id="colloc">
-    <div class="box"><h3>前面常接</h3><div class="row" id="before"></div></div>
-    <div class="box"><h3>後面常接</h3><div class="row" id="after"></div></div>
-  </div>
+  <div id="top"></div>
 
-  <div id="list"></div>
+  <section class="colloc hidden" id="colloc">
+    <div class="collochead"><h3>搭配一覽</h3><span id="collocCount"></span></div>
+    <div class="side">前面常接</div>
+    <div class="pills" id="before"></div>
+    <div class="side">後面常接</div>
+    <div class="pills" id="after"></div>
+  </section>
+
+  <section class="heads hidden" id="headsWrap">
+    <h3>NEWS HEADLINES</h3>
+    <div id="heads"></div>
+  </section>
+
   <div class="more hidden" id="more"></div>
 </div>
 
 <script>
-const VERSION = 'v1.1.0';
+const VERSION = 'v2.0.0';
 document.getElementById('ver').textContent = VERSION;
 
 const $ = id => document.getElementById(id);
@@ -151,72 +211,143 @@ const store = {
 };
 
 let API = store.get('ny_api', '');
-let mode = 'all', days = 0;
-let current = { q: '', items: [], results: {} };  // results[url] = {status, hits}
-let filter = null; // {side:'before'|'after', word}
+let GAS = store.get('ny_gas', '');
+let sources = store.get('ny_sources', []);   // [{id,name,url,cat}]
+let cat = '', days = 0;
+let current = { q: '', items: [], results: {} };
+let filter = null;
 let runId = 0;
 
-/* ---------- 首頁：來源網站 ---------- */
-const SOURCES = {
-  srcAll: [
-    ['Google ニュース', 'https://news.google.com/?hl=ja&gl=JP&ceid=JP:ja'],
-    ['Bing ニュース', 'https://www.bing.com/news?cc=JP&setlang=ja'],
-  ],
-  srcFin: [
-    ['日本経済新聞', 'https://www.nikkei.com/'],
-    ['東洋経済オンライン', 'https://toyokeizai.net/'],
-    ['ダイヤモンド・オンライン', 'https://diamond.jp/'],
-    ['ロイター', 'https://jp.reuters.com/'],
-    ['ブルームバーグ', 'https://www.bloomberg.co.jp/'],
-    ['株探', 'https://kabutan.jp/'],
-    ['みんかぶ', 'https://minkabu.jp/'],
-    ['時事ドットコム', 'https://www.jiji.com/'],
-    ['ビジネス+IT', 'https://www.sbbit.jp/'],
-    ['プレジデントオンライン', 'https://president.jp/'],
-    ['Yahoo!ファイナンス', 'https://finance.yahoo.co.jp/'],
-  ],
-  srcTw: [
-    ['フォーカス台湾', 'https://japan.focustaiwan.tw/'],
-  ],
-};
-Object.entries(SOURCES).forEach(([id, list]) => {
-  $(id).innerHTML = list.map(([n, u]) =>
-    `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+const AGGREGATORS = [
+  ['Google ニュース', 'https://news.google.com/?hl=ja&gl=JP&ceid=JP:ja'],
+  ['Bing ニュース', 'https://www.bing.com/news?cc=JP&setlang=ja'],
+];
+
+/* ---------- 來源網站 ---------- */
+function categories() {
+  const out = [];
+  sources.forEach(s => { if (!out.includes(s.cat)) out.push(s.cat); });
+  return out;
+}
+
+function renderCats() {
+  const cs = categories();
+  if (cat && !cs.includes(cat)) cat = '';
+  $('cats').innerHTML = ['', ...cs].map(c =>
+    `<button class="seg${c === cat ? ' on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : '全部'}</button>`).join('');
+  $('catList').innerHTML = cs.map(c => `<option value="${esc(c)}">`).join('');
+}
+
+function renderHome() {
+  const groups = [['綜合', AGGREGATORS.map(([n, u]) => ({ name: n, url: u }))]];
+  categories().forEach(c => groups.push([c, sources.filter(s => s.cat === c)]));
+  $('home').innerHTML = groups.map(([g, list]) => `
+    <section class="sec"><h3 class="sech">${esc(g)}</h3>
+      ${list.map(s => `<a class="srclink" href="${esc(s.url)}" target="_blank" rel="noopener">
+        <img class="fav" src="${favicon(s.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+        <span>${esc(s.name)}</span><span class="arrow">↗</span></a>`).join('')}
+    </section>`).join('');
+}
+
+function renderManage() {
+  const cs = categories();
+  if (!sources.length) { $('srcManage').innerHTML = '<div class="msg">還沒有來源，或還沒連上 Worker</div>'; return; }
+  $('srcManage').innerHTML = cs.map(c => `
+    <div class="srcgroup"><div class="g">${esc(c)}</div>
+      ${sources.filter(s => s.cat === c).map(s => `
+        <div class="srcrow">
+          <div class="n">${esc(s.name)}<span class="u">${esc(s.url)}</span></div>
+          <button class="del" data-id="${esc(s.id)}">刪除</button>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function setSources(list) {
+  sources = list || [];
+  store.set('ny_sources', sources);
+  renderCats(); renderHome(); renderManage();
+}
+
+async function loadSources(fresh) {
+  if (!API) return;
+  try {
+    const r = await fetch(`${API}/news/sources${fresh ? '?fresh=1' : ''}`);
+    const d = await r.json();
+    if (d.error) { $('srcMsg').textContent = d.error; return; }
+    setSources(d.sources);
+  } catch { $('srcMsg').textContent = '讀不到來源清單'; }
+}
+
+$('srcManage').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('armed')) {
+    document.querySelectorAll('.del.armed').forEach(x => { x.classList.remove('armed'); x.textContent = '刪除'; });
+    b.classList.add('armed'); b.textContent = '確定？';
+    return;
+  }
+  b.disabled = true; b.textContent = '刪除中';
+  try {
+    const r = await fetch(`${API}/news/sources?id=${encodeURIComponent(b.dataset.id)}`, { method: 'DELETE' });
+    const d = await r.json();
+    if (d.error) { $('srcMsg').textContent = d.error; b.disabled = false; return; }
+    setSources(d.sources); $('srcMsg').textContent = '已刪除';
+  } catch { $('srcMsg').textContent = '刪除失敗'; b.disabled = false; }
 });
+
+$('addSrc').onclick = async () => {
+  const name = $('newName').value.trim(), url = $('newUrl').value.trim(), c = $('newCat').value.trim();
+  if (!name || !/^https?:\/\//.test(url)) { $('srcMsg').textContent = '名稱和網址都要填，網址要 https:// 開頭'; return; }
+  $('srcMsg').textContent = '新增中…';
+  try {
+    const r = await fetch(`${API}/news/sources`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, url, cat: c }),
+    });
+    const d = await r.json();
+    if (d.error) { $('srcMsg').textContent = d.error; return; }
+    setSources(d.sources);
+    $('newName').value = ''; $('newUrl').value = '';
+    $('srcMsg').textContent = '已新增';
+  } catch { $('srcMsg').textContent = '新增失敗'; }
+};
+
+/* ---------- 設定 ---------- */
+$('api').value = API; $('gas').value = GAS;
+$('gear').onclick = () => { $('settings').classList.toggle('hidden'); $('srcMsg').textContent = ''; };
+$('saveApi').onclick = () => {
+  API = $('api').value.trim().replace(/\/+$/, '');
+  GAS = $('gas').value.trim();
+  store.set('ny_api', API); store.set('ny_gas', GAS);
+  $('srcMsg').textContent = '已儲存';
+  loadSources(true);
+};
+if (!API) $('settings').classList.remove('hidden');
+
+/* ---------- 首頁 ---------- */
 function goHome() {
   runId++;
   current = { q: '', items: [], results: {} };
   filter = null;
   $('q').value = '';
-  $('list').innerHTML = '';
+  $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden');
   $('colloc').classList.add('hidden');
   $('more').classList.add('hidden');
   $('home').classList.remove('hidden');
   status('');
 }
-document.querySelector('h1').onclick = goHome;
-
-/* ---------- 設定 ---------- */
-$('api').value = API;
-$('gear').onclick = () => $('settings').classList.toggle('hidden');
-$('saveApi').onclick = () => {
-  API = $('api').value.trim().replace(/\/+$/, '');
-  store.set('ny_api', API);
-  $('settings').classList.add('hidden');
-  status(API ? '已儲存' : '');
-};
-if (!API) $('settings').classList.remove('hidden');
+$('title').onclick = goHome;
 
 /* ---------- 篩選 ---------- */
 $('filters').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  if (b.dataset.mode) {
-    mode = b.dataset.mode;
-    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cat !== undefined) {
+    cat = b.dataset.cat;
+    renderCats();
     if (current.q) search(current.q);
   } else {
     days = +b.dataset.days;
     document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b));
+    store.set('ny_days', days);
     render();
   }
 });
@@ -227,7 +358,7 @@ function renderHistory() {
   $('history').innerHTML = h.length ? '<span class="label">最近</span>' : '';
   h.forEach(w => {
     const b = document.createElement('button');
-    b.className = 'chip jp'; b.textContent = w;
+    b.className = 'hist'; b.textContent = w;
     b.onclick = () => { $('q').value = w; search(w); };
     $('history').appendChild(b);
   });
@@ -236,10 +367,11 @@ function pushHistory(w) {
   const h = store.get('ny_hist', []).filter(x => x !== w);
   h.unshift(w); store.set('ny_hist', h.slice(0, 8)); renderHistory();
 }
-renderHistory();
 
 /* ---------- 搜尋 ---------- */
 $('form').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q); $('q').blur(); };
+
+const RETRY = s => !!s && (s.startsWith('http') || s === 'timeout');
 
 async function search(q) {
   if (!API) { $('settings').classList.remove('hidden'); status('先填 Worker 網址'); return; }
@@ -247,13 +379,14 @@ async function search(q) {
   current = { q, items: [], results: {} };
   filter = null;
   pushHistory(q);
-  $('list').innerHTML = ''; $('colloc').classList.add('hidden'); $('more').classList.add('hidden');
+  $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden');
+  $('colloc').classList.add('hidden'); $('more').classList.add('hidden');
   $('home').classList.add('hidden');
   status('找新聞中…');
 
   let data;
   try {
-    const r = await fetch(`${API}/news/list?q=${encodeURIComponent(q)}&mode=${mode}`);
+    const r = await fetch(`${API}/news/list?q=${encodeURIComponent(q)}${cat ? '&cat=' + encodeURIComponent(cat) : ''}`);
     data = await r.json();
   } catch { status('連不到 Worker，檢查一下網址'); return; }
   if (id !== runId) return;
@@ -267,7 +400,7 @@ async function search(q) {
   }
 
   render();
-  // 逐篇抓內文，同時最多 4 篇
+  // 第一輪：Worker，同時 4 篇
   let i = 0, done = 0;
   const total = current.items.length;
   status(`讀文章中… 0 / ${total}`);
@@ -277,7 +410,7 @@ async function search(q) {
       try {
         const r = await fetch(`${API}/news/article?url=${encodeURIComponent(it.url)}&q=${encodeURIComponent(q)}`);
         current.results[it.url] = await r.json();
-      } catch { current.results[it.url] = { status: 'fail', hits: [] }; }
+      } catch { current.results[it.url] = { status: 'timeout', hits: [] }; }
       if (id !== runId) return;
       done++;
       status(`讀文章中… ${done} / ${total}`);
@@ -286,7 +419,46 @@ async function search(q) {
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (id !== runId) return;
-  const n = Object.values(current.results).reduce((a, r) => a + (r.hits || []).length, 0);
+
+  // 第二輪：被擋的交給 Apps Script，一批 5 篇、同時 3 批
+  const blocked = current.items.filter(it => RETRY((current.results[it.url] || {}).status));
+  if (GAS && blocked.length) {
+    blocked.forEach(it => { current.results[it.url].pending = true; });
+    render();
+    status(`有 ${blocked.length} 篇被擋，改用 Apps Script 補抓…`);
+    const chunks = [];
+    for (let k = 0; k < blocked.length; k += 5) chunks.push(blocked.slice(k, k + 5));
+    let ci = 0;
+    const gasWorker = async () => {
+      while (ci < chunks.length && id === runId) {
+        const chunk = chunks[ci++];
+        const map = {};
+        chunk.forEach(it => { map[current.results[it.url].url || it.url] = it; });
+        try {
+          const r = await fetch(GAS, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ q, urls: Object.keys(map) }),
+          });
+          const d = await r.json();
+          Object.entries(d.results || {}).forEach(([u, res]) => {
+            const it = map[u]; if (!it) return;
+            const old = current.results[it.url];
+            current.results[it.url] = (res.status === 'ok')
+              ? { ...res, url: old.url || it.url, image: res.image || old.image, via: 'gas' }
+              : { ...old, image: res.image || old.image, pending: false };
+          });
+        } catch {}
+        chunk.forEach(it => { if (current.results[it.url]) current.results[it.url].pending = false; });
+        if (id !== runId) return;
+        render();
+      }
+    };
+    await Promise.all([gasWorker(), gasWorker(), gasWorker()]);
+    if (id !== runId) return;
+  }
+
+  const n = current.items.reduce((a, it) => a + hitsOf(it).hits.length, 0);
   status(`${total} 篇新聞，找到 ${n} 個例句`);
   showMore();
 }
@@ -351,9 +523,10 @@ function buildColloc(hitsAll) {
   ['before', 'after'].forEach(side => {
     const top = Object.entries(cnt[side]).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const box = $(side); box.innerHTML = '';
+    if (!top.length) box.innerHTML = '<span class="none">—</span>';
     top.forEach(([w, c]) => {
       const b = document.createElement('button');
-      b.className = 'chip jp' + (filter && filter.side === side && filter.word === w ? ' on' : '');
+      b.className = 'pill' + (filter && filter.side === side && filter.word === w ? ' on' : '');
       b.innerHTML = side === 'before'
         ? `${esc(w)}<span style="opacity:.45">${esc(current.q)}</span><b>${c}</b>`
         : `<span style="opacity:.45">${esc(current.q)}</span>${esc(w)}<b>${c}</b>`;
@@ -365,53 +538,109 @@ function buildColloc(hitsAll) {
     });
   });
   $('colloc').classList.toggle('hidden', !hitsAll.length);
+  $('collocCount').textContent = `${new Set(hitsAll.map(h => h.it.url)).size} 篇・${hitsAll.length} 句`;
 }
 
 /* ---------- 畫面 ---------- */
+function hitsOf(it) {
+  const r = current.results[it.url];
+  let hits = r ? (r.hits || []) : [];
+  let fromDesc = false;
+  if (r && !r.pending && !hits.length && it.desc && it.desc.includes(current.q.normalize('NFKC'))) {
+    hits = [{ prev: '', hit: it.desc, next: '' }];
+    fromDesc = true;
+  }
+  return { r, hits, fromDesc };
+}
+
+function favicon(u) {
+  try { return 'https://www.google.com/s2/favicons?sz=64&domain=' + new URL(u).hostname; } catch { return ''; }
+}
+
+function imageOf(it) {
+  const r = current.results[it.url];
+  return (r && r.image) || it.image || '';
+}
+
+function thumb(it, cls) {
+  const src = imageOf(it);
+  return `<div class="${cls}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>`;
+}
+
+function bodyOf(it, q) {
+  let { r, hits, fromDesc } = hitsOf(it);
+  if (filter) hits = hits.filter(h => neighbors(h.hit, q).some(n => n[filter.side] === filter.word));
+  if (!r) return { html: '<p class="note">讀取中…</p>', n: 0 };
+  if (r.pending) return { html: '<p class="note">— Apps Script 補抓中 —</p>', n: 0 };
+  if (!hits.length) return { html: filter ? '' : `<p class="note">${reason(r.status)}</p>`, n: 0 };
+  return {
+    n: hits.length,
+    html: hits.map(h => `
+      <p class="hit" onclick="this.classList.toggle('open')">
+        <span class="ctx">${esc(h.prev)}</span>
+        ${fromDesc ? '<span class="tag">摘要</span>' : ''}${mark(h.hit, q)}
+        <span class="ctx">${esc(h.next)}</span>
+      </p>`).join(''),
+  };
+}
+
+function metaLine(it) {
+  return `<span class="meta"><img class="fav" src="${favicon(it.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">${esc(it.source)}｜${fmtDate(it.date)}</span>`;
+}
+
 function render() {
   const q = current.q.normalize('NFKC');
   const now = Date.now();
   const items = current.items.filter(it => !days || !it.date || (now - new Date(it.date)) <= days * 864e5);
 
   const hitsAll = [];
-  items.forEach(it => {
-    const r = current.results[it.url];
-    (r && r.hits || []).forEach(h => hitsAll.push({ it, h, nb: neighbors(h.hit, q) }));
-  });
+  items.forEach(it => hitsOf(it).hits.forEach(h => hitsAll.push({ it, h, nb: neighbors(h.hit, q) })));
   buildColloc(hitsAll);
 
-  const html = items.map(it => {
-    const r = current.results[it.url];
-    let hits = r ? (r.hits || []) : [];
-    if (filter) hits = hits.filter(h => neighbors(h.hit, q).some(n => n[filter.side] === filter.word));
-    if (filter && !hits.length) return '';
+  const shown = filter ? items.filter(it => bodyOf(it, q).n) : items;
+  if (!shown.length) { $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden'); return; }
 
-    let body;
-    if (!r) body = '<div class="note">讀取中…</div>';
-    else if (hits.length) body = hits.map(h => `
-      <div class="hit" onclick="this.classList.toggle('open')">
-        <div class="ctx">${esc(h.prev)}</div>
-        <div>${mark(h.hit, q)}</div>
-        <div class="ctx">${esc(h.next)}</div>
-      </div>`).join('');
-    else body = `<div class="note">${reason(r.status)}</div>`;
+  const [first, ...rest] = shown;
+  const fb = bodyOf(first, q);
+  const flink = jumpLink((current.results[first.url] || {}).url || first.url, q);
+  $('top').innerHTML = `
+    <article class="topstory">
+      <div class="kicker"><span class="badge">TOP</span>${metaLine(first)}</div>
+      <h2 class="toph"><a href="${esc(flink)}" target="_blank" rel="noopener">${mark(first.title, q)}</a></h2>
+      ${thumb(first, 'topimg')}
+      <div class="cols">${fb.html}</div>
+      <a class="go" href="${esc(flink)}" target="_blank" rel="noopener">看原文 ↗</a>
+    </article>`;
 
-    const link = (r && r.url) || it.url;
-    return `<div class="card">
-      <div class="meta"><span>${esc(it.source)}</span><span>${fmtDate(it.date)}</span></div>
-      <a class="title" href="${esc(link)}" target="_blank" rel="noopener">${mark(it.title, q)}</a>
-      ${body}
-      <a class="go" href="${esc(link)}" target="_blank" rel="noopener">看原文 ↗</a>
-    </div>`;
+  $('headsWrap').classList.toggle('hidden', !rest.length);
+  $('heads').innerHTML = rest.map((it, i) => {
+    const b = bodyOf(it, q);
+    const link = jumpLink((current.results[it.url] || {}).url || it.url, q);
+    return `<article class="headrow">
+      <span class="num">${i + 2}</span>
+      <div class="headmain">
+        ${metaLine(it)}
+        <h4 class="headh"><a href="${esc(link)}" target="_blank" rel="noopener">${mark(it.title, q)}</a></h4>
+        ${b.html}
+        <a class="go" href="${esc(link)}" target="_blank" rel="noopener">看原文 ↗</a>
+      </div>
+      ${thumb(it, 'headimg')}
+    </article>`;
   }).join('');
-  $('list').innerHTML = html;
+}
+
+// 點開原文時，瀏覽器直接捲到關鍵字並標出來
+function jumpLink(u, q) {
+  if (/^https:\/\/news\.google\.com\//.test(u)) return u;
+  const frag = ':~:text=' + encodeURIComponent(q).replace(/-/g, '%2D');
+  return u.includes('#') ? u + frag : u + '#' + frag;
 }
 
 function reason(s) {
-  if (s === 'nohit') return '內文抓到了，但沒有這個字（可能只出現在標題或圖片說明）';
+  if (s === 'nohit') return '內文抓到了，但沒有這個字（可能只在標題或圖說）';
   if (s === 'timeout') return '網站太慢，沒抓到';
   if (s === 'gnews') return 'Google 新聞的連結解不開，點「看原文」直接看';
-  if (s && s.startsWith('http4')) return '網站擋掉了，可能是付費文章';
+  if (s && s.startsWith('http4')) return '這個網站不讓程式讀內文，點「看原文」直接看';
   return '內文抓不到';
 }
 
@@ -420,13 +649,24 @@ function mark(text, q) {
   return k ? t.split(k).join(`<mark>${k}</mark>`) : t;
 }
 function esc(s) {
-  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function fmtDate(d) {
   if (!d) return '';
   const x = new Date(d);
-  return `${x.getFullYear()}/${x.getMonth() + 1}/${x.getDate()}`;
+  return `${x.getMonth() + 1}月${x.getDate()}日`;
 }
+
+/* ---------- 啟動 ---------- */
+(() => {
+  const d = new Date();
+  $('today').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${'日一二三四五六'[d.getDay()]}）`;
+  days = store.get('ny_days', 0);
+  document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', +x.dataset.days === days));
+})();
+renderHistory();
+setSources(sources);
+loadSources(false);
 
 // 網址帶 ?q= 可直接搜尋（給 iOS 捷徑用）
 const preset = new URLSearchParams(location.search).get('q');

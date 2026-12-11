@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>新聞用例</title>
+<title>914用例</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="新聞用例">
+<meta name="apple-mobile-web-app-title" content="914用例">
 <meta name="theme-color" content="#fdfcf8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -124,6 +124,44 @@
   .addrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
   .addrow .wide { grid-column: 1 / -1; }
   .msg { font-size: 12px; color: var(--sub); margin-top: 6px; min-height: 16px; }
+
+  /* ---------- v3：來源 ---------- */
+  .srcbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+  .srcbar .label { margin-right: 2px; }
+  .spill { border: 1px solid var(--rule); background: transparent; padding: 6px 12px; font: 13px var(--sans); cursor: pointer; min-height: 34px; }
+  .spill.on { background: var(--ink); color: var(--paper); }
+  .stag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; border: 1px solid var(--rule); padding: 0 5px; line-height: 17px; }
+  .stag.me { background: var(--hl); border-color: var(--hl); color: #1a1a1a; }
+  .kind { font-size: 11px; color: var(--sub); border: 1px solid var(--hair); padding: 0 5px; margin-right: 6px; white-space: nowrap; }
+  .hz { display: block; color: var(--sub); font-size: 13px; line-height: 1.7; }
+  .hp { font-size: 11px; color: var(--sub); margin-left: 6px; white-space: nowrap; }
+  .wl { display: flex; gap: 14px; flex-wrap: wrap; }
+  .jumps { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+  .jumps a { border: 1px solid var(--hair); padding: 6px 11px; font-size: 13px; text-decoration: none; }
+  .errs { font-size: 12px; color: var(--accent); margin-top: 4px; }
+  .errs:empty { display: none; }
+
+  /* ---------- v3：會議 ---------- */
+  .mfil { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .mfil select, .mfil input { font: 14px var(--sans); padding: 8px; border: 1px solid var(--hair); background: var(--field); color: var(--ink); min-height: 40px; }
+  .mfil input { flex: 1; min-width: 120px; }
+  .mrow { border-bottom: 1px dotted var(--dot); }
+  .mrow > summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: baseline; padding: 11px 0; }
+  .mrow > summary::-webkit-details-marker { display: none; }
+  .mrow .md { font-size: 12px; color: var(--sub); white-space: nowrap; }
+  .mrow .mn { flex: 1; min-width: 0; font-size: 15px; }
+  .mrow .mc { font-size: 12px; color: var(--sub); white-space: nowrap; }
+  .mpage { margin: 0 0 10px; }
+  .mpage h5 { margin: 10px 0 4px; font-size: 12px; color: var(--sub); font-weight: 500; }
+  .ment { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 5px 0; border-bottom: 1px solid var(--hair); font-size: 14px; line-height: 1.7; }
+  .ment .ja { font-weight: 500; }
+  .ment .nt { grid-column: 1 / -1; font-size: 12px; color: var(--sub); }
+  @media (max-width: 600px) { .ment { grid-template-columns: 1fr; } }
+  .mempty { font-size: 13px; color: var(--sub); padding: 10px 0; }
+  .filebtn { display: inline-block; }
+  .filebtn input { display: none; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  .btn.armed { background: var(--accent); color: #fff; border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -131,7 +169,7 @@
   <header class="mast">
     <div class="dateline"><span id="today"></span><span id="ver"></span></div>
     <div class="mastrow">
-      <h1 class="title" id="title">新聞用例</h1>
+      <h1 class="title" id="title">914用例</h1>
       <button class="sq" id="gear" aria-label="設定">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
@@ -148,7 +186,14 @@
       <button class="btn" id="saveApi">儲存</button>
     </div>
     <div class="blk">
-      <h4>來源網站</h4>
+      <h4>本機資料</h4>
+      <div class="msg" id="localInfo"></div>
+      <label class="btn filebtn">匯入<input type="file" id="importFile" accept=".json,application/json"></label>
+      <button class="btn ghost" id="clearLocal">清除</button>
+      <div class="msg" id="localMsg"></div>
+    </div>
+    <div class="blk">
+      <h4>新聞來源網站</h4>
       <div id="srcManage"></div>
       <div class="addrow">
         <input id="newName" placeholder="名稱" lang="ja" aria-label="名稱">
@@ -162,11 +207,12 @@
   </div>
 
   <form class="search" id="form">
-    <input id="q" placeholder="輸入日文單字" autocomplete="off" autocapitalize="off" enterkeyhint="search" lang="ja" aria-label="日文單字">
+    <input id="q" placeholder="輸入單字" autocomplete="off" autocapitalize="off" enterkeyhint="search" lang="ja" aria-label="單字">
     <button>搜尋</button>
   </form>
 
   <div id="filters">
+    <div class="srcbar" id="srcbar"></div>
     <div class="segs" id="cats"></div>
     <div class="subrow">
       <span class="label">時間</span>
@@ -179,6 +225,7 @@
   <div class="subrow" id="history"></div>
 
   <div class="status" id="status"></div>
+  <div class="errs" id="errs"></div>
 
   <div id="home"></div>
 
@@ -193,7 +240,7 @@
   </section>
 
   <section class="heads hidden" id="headsWrap">
-    <h3>NEWS HEADLINES</h3>
+    <h3>RESULTS</h3>
     <div id="heads"></div>
   </section>
 
@@ -201,7 +248,7 @@
 </div>
 
 <script>
-const VERSION = 'v2.0.0';
+const VERSION = 'v3.0.0';
 document.getElementById('ver').textContent = VERSION;
 
 const $ = id => document.getElementById(id);
@@ -212,18 +259,109 @@ const store = {
 
 let API = store.get('ny_api', '');
 let GAS = store.get('ny_gas', '');
-let sources = store.get('ny_sources', []);   // [{id,name,url,cat}]
+let sources = store.get('ny_sources', []);   // 新聞來源 [{id,name,url,cat}]
 let cat = '', days = 0;
-let current = { q: '', items: [], results: {} };
+let current = { q: '', items: [], results: {}, docs: {} };   // docs[src] = [doc]
 let filter = null;
 let runId = 0;
+let LOCAL = null;   // 本機資料 {version, meetings:[{id,name,date,dept,entries}]}
 
 const AGGREGATORS = [
   ['Google ニュース', 'https://news.google.com/?hl=ja&gl=JP&ceid=JP:ja'],
   ['Bing ニュース', 'https://www.bing.com/news?cc=JP&setlang=ja'],
 ];
 
-/* ---------- 來源網站 ---------- */
+/* ---------- 搜尋來源 ---------- */
+const SRC = [
+  { id: 'news', name: '新聞' },
+  { id: 'kokkai', name: '國會' },
+  { id: 'wiki', name: 'Wikipedia' },
+  { id: 'mtg', name: '會議', local: true },
+];
+let srcOn = store.get('ny_on', ['news', 'kokkai', 'wiki', 'mtg']);
+const isOn = id => srcOn.includes(id) && (!SRC.find(s => s.id === id).local || hasLocal());
+const hasLocal = () => !!(LOCAL && LOCAL.meetings && LOCAL.meetings.length);
+const srcName = id => (SRC.find(s => s.id === id) || {}).name || id;
+
+function renderSrcbar() {
+  const list = SRC.filter(s => !s.local || hasLocal());
+  $('srcbar').innerHTML = '<span class="label">來源</span>' + list.map(s =>
+    `<button class="spill${srcOn.includes(s.id) ? ' on' : ''}" data-src="${s.id}">${esc(s.name)}</button>`).join('');
+  $('cats').classList.toggle('hidden', !isOn('news'));
+}
+$('srcbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-src]'); if (!b) return;
+  const id = b.dataset.src;
+  srcOn = srcOn.includes(id) ? srcOn.filter(x => x !== id) : [...srcOn, id];
+  store.set('ny_on', srcOn);
+  renderSrcbar();
+  if (current.q) search(current.q);
+});
+
+/* ---------- 本機資料（IndexedDB，只存在這台裝置） ---------- */
+const idb = {
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('914yourei', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('kv', mode);
+      const req = fn(tx.objectStore('kv'));
+      tx.oncomplete = () => res(req && req.result);
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+  get(k) { return this.run('readonly', s => s.get(k)); },
+  set(k, v) { return this.run('readwrite', s => s.put(v, k)); },
+  del(k) { return this.run('readwrite', s => s.delete(k)); },
+};
+
+async function loadLocal() {
+  try { LOCAL = (await idb.get('data')) || null; } catch { LOCAL = null; }
+  afterLocalChange();
+}
+function afterLocalChange() {
+  if (hasLocal()) {
+    const n = LOCAL.meetings.reduce((a, m) => a + (m.entries || []).length, 0);
+    $('localInfo').textContent = `目前：${LOCAL.version || ''}｜${LOCAL.meetings.length} 場會議｜${n} 筆`;
+  } else {
+    $('localInfo').textContent = '這台裝置沒有本機資料';
+  }
+  renderSrcbar();
+  renderHome();
+}
+
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.format !== '914yourei' || !Array.isArray(d.meetings)) throw new Error('格式不對');
+    await idb.set('data', d);
+    LOCAL = d;
+    $('localMsg').textContent = `已匯入 ${d.version || ''}（取代舊資料）`;
+    afterLocalChange();
+  } catch (err) {
+    $('localMsg').textContent = '匯入失敗：' + (err.message || '檔案讀不懂');
+  }
+};
+$('clearLocal').onclick = async () => {
+  const b = $('clearLocal');
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = '確定清除？'; return; }
+  b.classList.remove('armed'); b.textContent = '清除';
+  try { await idb.del('data'); } catch {}
+  LOCAL = null;
+  $('localMsg').textContent = '已清除';
+  afterLocalChange();
+};
+
+/* ---------- 新聞來源網站 ---------- */
 function categories() {
   const out = [];
   sources.forEach(s => { if (!out.includes(s.cat)) out.push(s.cat); });
@@ -234,21 +372,78 @@ function renderCats() {
   const cs = categories();
   if (cat && !cs.includes(cat)) cat = '';
   $('cats').innerHTML = ['', ...cs].map(c =>
-    `<button class="seg${c === cat ? ' on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : '全部'}</button>`).join('');
+    `<button class="seg${c === cat ? ' on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : '全部新聞'}</button>`).join('');
   $('catList').innerHTML = cs.map(c => `<option value="${esc(c)}">`).join('');
 }
+
+/* ---------- 首頁 ---------- */
+let mf = { dept: '', ym: '', kw: '' };
 
 function renderHome() {
   const groups = [['綜合', AGGREGATORS.map(([n, u]) => ({ name: n, url: u }))]];
   categories().forEach(c => groups.push([c, sources.filter(s => s.cat === c)]));
-  $('home').innerHTML = groups.map(([g, list]) => `
+  const news = groups.map(([g, list]) => `
     <section class="sec"><h3 class="sech">${esc(g)}</h3>
       ${list.map(s => `<a class="srclink" href="${esc(s.url)}" target="_blank" rel="noopener">
         <img class="fav" src="${favicon(s.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
         <span>${esc(s.name)}</span><span class="arrow">↗</span></a>`).join('')}
     </section>`).join('');
+  $('home').innerHTML = (hasLocal() ? `<section class="sec" id="mtgSec"><h3 class="sech">會議</h3><div id="mtgBox"></div></section>` : '') + news;
+  if (hasLocal()) renderMeetings();
 }
 
+function renderMeetings() {
+  const ms = LOCAL.meetings.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const depts = [...new Set(ms.map(m => m.dept || ''))];
+  const yms = [...new Set(ms.map(m => (m.date || '').slice(0, 7)))];
+  const opt = (v, cur, label) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const kw = mf.kw.trim().normalize('NFKC');
+  const shown = ms.filter(m => (!mf.dept || (m.dept || '') === mf.dept)
+    && (!mf.ym || (m.date || '').startsWith(mf.ym))
+    && (!kw || (m.name || '').normalize('NFKC').includes(kw)));
+  $('mtgBox').innerHTML = `
+    <div class="mfil">
+      <select id="mfDept" aria-label="部門">${opt('', mf.dept, '全部部門')}${depts.map(d => opt(d, mf.dept, d || '未填部門')).join('')}</select>
+      <select id="mfYm" aria-label="年月">${opt('', mf.ym, '全部月份')}${yms.map(y => opt(y, mf.ym, y ? y.replace('-', '/') : '未填日期')).join('')}</select>
+      <input id="mfKw" placeholder="會議名稱" value="${esc(mf.kw)}" aria-label="會議名稱">
+    </div>
+    ${shown.length ? shown.map(m => `
+      <details class="mrow" data-id="${esc(m.id)}">
+        <summary><span class="md">${esc(fmtFull(m.date))}</span><span class="mn">${esc(m.name)}</span><span class="mc">${esc(m.dept || '')}・${(m.entries || []).length}</span></summary>
+        <div class="mbody"></div>
+      </details>`).join('') : '<div class="mempty">沒有符合的會議</div>'}`;
+  $('mfDept').onchange = e => { mf.dept = e.target.value; renderMeetings(); };
+  $('mfYm').onchange = e => { mf.ym = e.target.value; renderMeetings(); };
+  $('mfKw').oninput = e => {
+    mf.kw = e.target.value;
+    const pos = e.target.selectionStart;
+    renderMeetings();
+    const el = $('mfKw'); el.focus(); el.setSelectionRange(pos, pos);
+  };
+  document.querySelectorAll('.mrow').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    const body = d.querySelector('.mbody');
+    if (body.dataset.done) return;
+    const m = LOCAL.meetings.find(x => x.id === d.dataset.id);
+    body.innerHTML = meetingBody(m);
+    body.dataset.done = '1';
+  }));
+}
+
+const KIND = { v: '單字', c: '搭配', t: '翻譯', b: '背景' };
+function meetingBody(m) {
+  const pages = [];
+  (m.entries || []).forEach(e => {
+    let g = pages.find(x => x.p === e.p);
+    if (!g) pages.push(g = { p: e.p, list: [] });
+    g.list.push(e);
+  });
+  const order = { v: 0, c: 1, b: 2, t: 3 };
+  return pages.map(g => `<div class="mpage"><h5>${esc(g.p || '')}</h5>${g.list.slice().sort((a, b) => order[a.k] - order[b.k]).map(e => `
+    <div class="ment"><div class="ja" lang="ja"><span class="kind">${KIND[e.k] || ''}</span>${esc(e.ja)}</div><div>${esc(e.zh || e.en || '')}</div>${e.note ? `<div class="nt">${esc(e.note)}</div>` : ''}</div>`).join('')}</div>`).join('');
+}
+
+/* ---------- 新聞來源管理 ---------- */
 function renderManage() {
   const cs = categories();
   if (!sources.length) { $('srcManage').innerHTML = '<div class="msg">還沒有來源，或還沒連上 Worker</div>'; return; }
@@ -265,7 +460,7 @@ function renderManage() {
 function setSources(list) {
   sources = list || [];
   store.set('ny_sources', sources);
-  renderCats(); renderHome(); renderManage();
+  renderCats(); renderHome(); renderManage(); renderSrcbar();
 }
 
 async function loadSources(fresh) {
@@ -313,7 +508,7 @@ $('addSrc').onclick = async () => {
 
 /* ---------- 設定 ---------- */
 $('api').value = API; $('gas').value = GAS;
-$('gear').onclick = () => { $('settings').classList.toggle('hidden'); $('srcMsg').textContent = ''; };
+$('gear').onclick = () => { $('settings').classList.toggle('hidden'); $('srcMsg').textContent = ''; $('localMsg').textContent = ''; };
 $('saveApi').onclick = () => {
   API = $('api').value.trim().replace(/\/+$/, '');
   GAS = $('gas').value.trim();
@@ -323,28 +518,27 @@ $('saveApi').onclick = () => {
 };
 if (!API) $('settings').classList.remove('hidden');
 
-/* ---------- 首頁 ---------- */
 function goHome() {
   runId++;
-  current = { q: '', items: [], results: {} };
+  current = { q: '', items: [], results: {}, docs: {} };
   filter = null;
   $('q').value = '';
   $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden');
   $('colloc').classList.add('hidden');
   $('more').classList.add('hidden');
   $('home').classList.remove('hidden');
-  status('');
+  status(''); $('errs').textContent = '';
 }
 $('title').onclick = goHome;
 
 /* ---------- 篩選 ---------- */
 $('filters').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || b.dataset.src) return;
   if (b.dataset.cat !== undefined) {
     cat = b.dataset.cat;
     renderCats();
     if (current.q) search(current.q);
-  } else {
+  } else if (b.dataset.days !== undefined) {
     days = +b.dataset.days;
     document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b));
     store.set('ny_days', days);
@@ -372,38 +566,84 @@ function pushHistory(w) {
 $('form').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) search(q); $('q').blur(); };
 
 const RETRY = s => !!s && (s.startsWith('http') || s === 'timeout');
+const prog = {};   // 各來源進度文字
+const errs = {};   // 各來源錯誤
+function showProg() {
+  status(Object.entries(prog).filter(([, t]) => t).map(([k, t]) => `${srcName(k)}：${t}`).join('｜'));
+  $('errs').textContent = Object.entries(errs).map(([k, t]) => `${srcName(k)}：${t}`).join('｜');
+}
 
 async function search(q) {
-  if (!API) { $('settings').classList.remove('hidden'); status('先填 Worker 網址'); return; }
   const id = ++runId;
-  current = { q, items: [], results: {} };
+  current = { q, items: [], results: {}, docs: {} };
   filter = null;
+  Object.keys(prog).forEach(k => delete prog[k]);
+  Object.keys(errs).forEach(k => delete errs[k]);
   pushHistory(q);
   $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden');
   $('colloc').classList.add('hidden'); $('more').classList.add('hidden');
   $('home').classList.add('hidden');
-  status('找新聞中…');
 
+  const tasks = [];
+  if (isOn('mtg')) searchMeetings(q);
+  if (isOn('news')) tasks.push(searchNews(q, id));
+  if (isOn('kokkai')) tasks.push(searchKokkai(q, id));
+  if (isOn('wiki')) tasks.push(searchWiki(q, id));
+  if (!tasks.length && !isOn('mtg')) { status('先選一個來源'); return; }
+  showProg(); render();
+  await Promise.all(tasks);
+  if (id !== runId) return;
+  const docs = allDocs();
+  const n = docs.reduce((a, d) => a + d.hits.length, 0);
+  const by = {};
+  docs.forEach(d => { if (d.hits.length) by[d.src] = (by[d.src] || 0) + 1; });
+  status(n ? `找到 ${n} 個例句（${Object.entries(by).map(([k, c]) => `${srcName(k)} ${c}`).join('・')}）` : '沒有找到例句');
+  showProg2();
+  showMore();
+}
+function showProg2() {
+  $('errs').textContent = Object.entries(errs).map(([k, t]) => `${srcName(k)}：${t}`).join('｜');
+}
+
+/* 會議（本機） */
+function searchMeetings(q) {
+  const k = q.normalize('NFKC');
+  const out = [];
+  LOCAL.meetings.forEach(m => {
+    const hits = [];
+    let exact = 0;
+    (m.entries || []).forEach(e => {
+      const f = [e.ja, e.zh, e.en].map(x => (x || '').normalize('NFKC'));
+      if (!f.some(x => x.includes(k))) return;
+      if (f.some(x => x === k)) exact++;
+      hits.push({ prev: '', hit: e.ja, next: '', sub: e.zh || e.en || '', note: e.note || '', kind: e.k, p: e.p, exact: f.some(x => x === k) });
+    });
+    if (!hits.length) return;
+    hits.sort((a, b) => (b.exact - a.exact) || ('vcbt'.indexOf(a.kind) - 'vcbt'.indexOf(b.kind)));
+    out.push({ src: 'mtg', key: 'mtg:' + m.id, title: m.name, date: m.date || '', link: '',
+      meta: [m.dept, fmtFull(m.date)].filter(Boolean).join('｜'), hits, exact, loaded: true });
+  });
+  current.docs.mtg = out;
+}
+
+/* 新聞（Worker＋Apps Script） */
+async function searchNews(q, id) {
+  if (!API) { errs.news = '先在設定填 Worker 網址'; return; }
+  prog.news = '找新聞中…'; showProg();
   let data;
   try {
     const r = await fetch(`${API}/news/list?q=${encodeURIComponent(q)}${cat ? '&cat=' + encodeURIComponent(cat) : ''}`);
     data = await r.json();
-  } catch { status('連不到 Worker，檢查一下網址'); return; }
+  } catch { prog.news = ''; errs.news = '連不到 Worker'; showProg(); return; }
   if (id !== runId) return;
-  if (data.error) { status('錯誤：' + data.error); return; }
+  if (data.error) { prog.news = ''; errs.news = data.error; showProg(); return; }
 
   current.items = data.items || [];
-  if (!current.items.length) {
-    const d = data.diag || {};
-    status(`沒有找到新聞（Bing：${d.bing ?? '?'}／Google：${d.google ?? '?'}）`);
-    showMore(); return;
-  }
-
+  if (!current.items.length) { prog.news = ''; showProg(); return; }
   render();
-  // 第一輪：Worker，同時 4 篇
+
   let i = 0, done = 0;
   const total = current.items.length;
-  status(`讀文章中… 0 / ${total}`);
   const worker = async () => {
     while (i < total && id === runId) {
       const it = current.items[i++];
@@ -413,19 +653,18 @@ async function search(q) {
       } catch { current.results[it.url] = { status: 'timeout', hits: [] }; }
       if (id !== runId) return;
       done++;
-      status(`讀文章中… ${done} / ${total}`);
+      prog.news = `讀文章 ${done} / ${total}`; showProg();
       render();
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   if (id !== runId) return;
 
-  // 第二輪：被擋的交給 Apps Script，一批 5 篇、同時 3 批
   const blocked = current.items.filter(it => RETRY((current.results[it.url] || {}).status));
   if (GAS && blocked.length) {
     blocked.forEach(it => { current.results[it.url].pending = true; });
     render();
-    status(`有 ${blocked.length} 篇被擋，改用 Apps Script 補抓…`);
+    prog.news = `${blocked.length} 篇改用 Apps Script 補抓`; showProg();
     const chunks = [];
     for (let k = 0; k < blocked.length; k += 5) chunks.push(blocked.slice(k, k + 5));
     let ci = 0;
@@ -455,17 +694,88 @@ async function search(q) {
       }
     };
     await Promise.all([gasWorker(), gasWorker(), gasWorker()]);
-    if (id !== runId) return;
   }
+  prog.news = ''; showProg();
+}
 
-  const n = current.items.reduce((a, it) => a + hitsOf(it).hits.length, 0);
-  status(`${total} 篇新聞，找到 ${n} 個例句`);
-  showMore();
+/* 國會會議錄（國立國會圖書館 API） */
+function sentences(text) {
+  return text.replace(/\r/g, '').split(/(?<=[。？！])|\n+/).map(s => s.trim()).filter(Boolean);
+}
+async function searchKokkai(q, id) {
+  prog.kokkai = '搜尋中…'; showProg();
+  let d;
+  try {
+    const r = await fetch(`https://kokkai.ndl.go.jp/api/speech?any=${encodeURIComponent(q)}&maximumRecords=20&recordPacking=json`);
+    d = await r.json();
+  } catch { prog.kokkai = ''; errs.kokkai = '連不到國會會議錄'; showProg(); return; }
+  if (id !== runId) return;
+  const k = q.normalize('NFKC');
+  current.docs.kokkai = (d.speechRecord || []).map(s => {
+    const body = (s.speech || '').normalize('NFKC').replace(/^○\S+?[\s　]+/, '');
+    const ss = sentences(body);
+    const hits = [];
+    ss.forEach((t, i) => { if (t.includes(k) && hits.length < 3) hits.push({ prev: ss[i - 1] || '', hit: t, next: ss[i + 1] || '' }); });
+    const who = [s.speaker, s.speakerPosition].filter(Boolean).join('・');
+    return { src: 'kokkai', key: 'k:' + s.speechID, title: `${s.nameOfHouse} ${s.nameOfMeeting}`, date: s.date,
+      link: s.speechURL, meta: `${who}｜${fmtFull(s.date)}`, fav: 'https://kokkai.ndl.go.jp/', hits, loaded: true };
+  });
+  prog.kokkai = ''; showProg();
+  render();
+}
+
+/* Wikipedia（日文版，附中文版連結） */
+const WIKI = 'https://ja.wikipedia.org/w/api.php?origin=*&format=json&';
+function stripHtml(h) {
+  const d = new DOMParser().parseFromString(h || '', 'text/html');
+  return d.body.textContent || '';
+}
+async function searchWiki(q, id) {
+  prog.wiki = '搜尋中…'; showProg();
+  let d;
+  try {
+    const r = await fetch(WIKI + 'action=query&list=search&srlimit=10&srprop=snippet|timestamp&srsearch=' + encodeURIComponent(`"${q}"`));
+    d = await r.json();
+  } catch { prog.wiki = ''; errs.wiki = '連不到 Wikipedia'; showProg(); return; }
+  if (id !== runId) return;
+  const list = (d.query && d.query.search) || [];
+  const k = q.normalize('NFKC');
+  const docs = list.map(x => ({
+    src: 'wiki', key: 'w:' + x.pageid, title: x.title, date: '', zh: '',
+    link: 'https://ja.wikipedia.org/wiki/' + encodeURIComponent(x.title.replace(/ /g, '_')),
+    meta: 'Wikipedia 日本語版', fav: 'https://ja.wikipedia.org/',
+    hits: [{ prev: '', hit: stripHtml(x.snippet).normalize('NFKC').trim() + '…', next: '' }].filter(h => h.hit.includes(k)),
+    loaded: true,
+  }));
+  current.docs.wiki = docs;
+  render();
+  if (!docs.length) { prog.wiki = ''; showProg(); return; }
+  try {
+    const r = await fetch(WIKI + 'action=query&prop=langlinks&lllang=zh&lllimit=max&titles=' + encodeURIComponent(list.map(x => x.title).join('|')));
+    const l = await r.json();
+    Object.values((l.query && l.query.pages) || {}).forEach(p => {
+      const zh = p.langlinks && p.langlinks[0] && p.langlinks[0]['*'];
+      const doc = docs.find(x => x.key === 'w:' + p.pageid);
+      if (doc && zh) doc.zh = 'https://zh.wikipedia.org/zh-tw/' + encodeURIComponent(zh.replace(/ /g, '_'));
+    });
+  } catch {}
+  if (id !== runId) return;
+  prog.wiki = ''; showProg();
+  render();
 }
 
 function showMore() {
-  const q = encodeURIComponent(`"${current.q}"`);
-  $('more').innerHTML = `沒看到想要的？到 <a href="https://news.google.com/search?q=${q}&hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener">Google 新聞</a> 再找`;
+  const raw = current.q;
+  const g = s => 'https://www.google.com/search?q=' + encodeURIComponent(s);
+  const links = [
+    ['Google 新聞', `https://news.google.com/search?q=${encodeURIComponent(`"${raw}"`)}&hl=ja&gl=JP&ceid=JP:ja`],
+    ['なろう', g(`site:syosetu.com "${raw}"`)],
+    ['青空文庫', g(`site:aozora.gr.jp "${raw}"`)],
+    ['NINJAL-LWP', 'https://nlb.ninjal.ac.jp/'],
+    ['筑波ウェブコーパス', 'https://tsukubawebcorpus.jp/'],
+  ];
+  $('more').innerHTML = `到別處找<div class="jumps">${links.map(([n, u]) =>
+    `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div>`;
   $('more').classList.remove('hidden');
 }
 
@@ -504,6 +814,7 @@ function beforeWord(t) {
 function neighbors(sentence, q) {
   const out = [];
   let from = 0, pos;
+  sentence = sentence || '';
   while ((pos = sentence.indexOf(q, from)) !== -1) {
     out.push({
       before: beforeWord(sentence.slice(Math.max(0, pos - 20), pos)),
@@ -537,101 +848,139 @@ function buildColloc(hitsAll) {
       box.appendChild(b);
     });
   });
-  $('colloc').classList.toggle('hidden', !hitsAll.length);
-  $('collocCount').textContent = `${new Set(hitsAll.map(h => h.it.url)).size} 篇・${hitsAll.length} 句`;
+  const withNb = hitsAll.filter(h => h.nb.length);
+  $('colloc').classList.toggle('hidden', !withNb.length);
+  $('collocCount').textContent = `${new Set(withNb.map(h => h.d.key)).size} 篇・${withNb.length} 句`;
+}
+
+/* ---------- 把各來源整理成同一種結果 ---------- */
+function newsDocs() {
+  const k = current.q.normalize('NFKC');
+  return current.items.map(it => {
+    const r = current.results[it.url];
+    let hits = r ? (r.hits || []) : [];
+    let fromDesc = false;
+    if (r && !r.pending && !hits.length && it.desc && it.desc.includes(k)) {
+      hits = [{ prev: '', hit: it.desc, next: '' }];
+      fromDesc = true;
+    }
+    return { src: 'news', key: 'n:' + it.url, it, r, title: it.title, date: it.date,
+      link: (r && r.url) || it.url, meta: `${it.source}｜${fmtDate(it.date)}`, fav: it.url,
+      hits, fromDesc, loaded: !!r && !r.pending, pending: r && r.pending, image: (r && r.image) || it.image || '' };
+  });
+}
+function allDocs() {
+  const out = [];
+  if (isOn('mtg')) out.push(...(current.docs.mtg || []));
+  if (isOn('news')) out.push(...newsDocs());
+  if (isOn('kokkai')) out.push(...(current.docs.kokkai || []));
+  if (isOn('wiki')) out.push(...(current.docs.wiki || []));
+  return out;
+}
+
+// 關聯性分數：例句數、標題有沒有這個字、是不是完全一致、會議資料優先
+function score(d, k) {
+  const n = Math.min(d.hits.length, 5);
+  const t = (d.title || '').normalize('NFKC');
+  let s = n * 2 + (t.includes(k) ? 3 : 0);
+  if (d.src === 'mtg') s += 6 + Math.min(d.exact || 0, 3) * 4;
+  if (d.src === 'wiki') s += (t === k ? 10 : 0) - (n ? 0 : 2);
+  if (d.src === 'news' && !d.loaded) s += 0.5;
+  if (d.loaded && !n) s -= 4;
+  if (d.date && Date.now() - new Date(d.date) < 365 * 864e5) s += 1;
+  return s;
 }
 
 /* ---------- 畫面 ---------- */
-function hitsOf(it) {
-  const r = current.results[it.url];
-  let hits = r ? (r.hits || []) : [];
-  let fromDesc = false;
-  if (r && !r.pending && !hits.length && it.desc && it.desc.includes(current.q.normalize('NFKC'))) {
-    hits = [{ prev: '', hit: it.desc, next: '' }];
-    fromDesc = true;
-  }
-  return { r, hits, fromDesc };
-}
-
 function favicon(u) {
   try { return 'https://www.google.com/s2/favicons?sz=64&domain=' + new URL(u).hostname; } catch { return ''; }
 }
 
-function imageOf(it) {
-  const r = current.results[it.url];
-  return (r && r.image) || it.image || '';
-}
-
-function thumb(it, cls) {
-  const src = imageOf(it);
-  return `<div class="${cls}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>`;
-}
-
-function bodyOf(it, q) {
-  let { r, hits, fromDesc } = hitsOf(it);
+function bodyOf(d, q) {
+  let hits = d.hits;
   if (filter) hits = hits.filter(h => neighbors(h.hit, q).some(n => n[filter.side] === filter.word));
-  if (!r) return { html: '<p class="note">讀取中…</p>', n: 0 };
-  if (r.pending) return { html: '<p class="note">— Apps Script 補抓中 —</p>', n: 0 };
-  if (!hits.length) return { html: filter ? '' : `<p class="note">${reason(r.status)}</p>`, n: 0 };
+  if (d.src === 'news' && !d.r) return { html: '<p class="note">讀取中…</p>', n: 0 };
+  if (d.pending) return { html: '<p class="note">— Apps Script 補抓中 —</p>', n: 0 };
+  if (!hits.length) return { html: filter ? '' : `<p class="note">${d.src === 'news' ? reason(d.r.status) : '有這個字，但沒抓到例句，點連結看原文'}</p>`, n: 0 };
   return {
     n: hits.length,
-    html: hits.map(h => `
+    html: hits.slice(0, 8).map(h => `
       <p class="hit" onclick="this.classList.toggle('open')">
         <span class="ctx">${esc(h.prev)}</span>
-        ${fromDesc ? '<span class="tag">摘要</span>' : ''}${mark(h.hit, q)}
+        ${d.fromDesc ? '<span class="tag">摘要</span>' : ''}${h.kind ? `<span class="kind">${KIND[h.kind] || ''}</span>` : ''}${mark(h.hit, q)}${h.p ? `<span class="hp">${esc(h.p)}</span>` : ''}
+        ${h.sub ? `<span class="hz">${mark(h.sub, q)}${h.note ? `｜${esc(h.note)}` : ''}</span>` : ''}
         <span class="ctx">${esc(h.next)}</span>
-      </p>`).join(''),
+      </p>`).join('') + (hits.length > 8 ? `<p class="note">還有 ${hits.length - 8} 筆，到首頁「會議」打開這場看全部</p>` : ''),
   };
 }
 
-function metaLine(it) {
-  return `<span class="meta"><img class="fav" src="${favicon(it.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">${esc(it.source)}｜${fmtDate(it.date)}</span>`;
+function metaLine(d) {
+  const fav = d.fav ? `<img class="fav" src="${favicon(d.fav)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : '';
+  return `<span class="meta"><span class="stag${d.src === 'mtg' ? ' me' : ''}">${esc(srcName(d.src))}</span>${fav}${esc(d.meta || '')}</span>`;
+}
+
+function links(d, q) {
+  if (d.src === 'mtg') return '';
+  const main = `<a class="go" href="${esc(jumpLink(d.link, q))}" target="_blank" rel="noopener">看原文 ↗</a>`;
+  if (d.src === 'wiki') return `<div class="wl">${main}${d.zh ? `<a class="go" href="${esc(d.zh)}" target="_blank" rel="noopener">中文版 ↗</a>` : ''}</div>`;
+  return main;
+}
+
+function titleHtml(d, q, tag, cls) {
+  const t = mark(d.title, q);
+  const inner = d.link ? `<a href="${esc(jumpLink(d.link, q))}" target="_blank" rel="noopener">${t}</a>` : t;
+  return `<${tag} class="${cls}">${inner}</${tag}>`;
+}
+
+function thumb(d, cls) {
+  if (d.src !== 'news') return '';
+  return `<div class="${cls}">${d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</div>`;
 }
 
 function render() {
   const q = current.q.normalize('NFKC');
+  if (!q) return;
   const now = Date.now();
-  const items = current.items.filter(it => !days || !it.date || (now - new Date(it.date)) <= days * 864e5);
+  let docs = allDocs().filter(d => !days || !d.date || (now - new Date(d.date)) <= days * 864e5);
+  docs = docs.map((d, i) => ({ d, i, s: score(d, q) })).sort((a, b) => (b.s - a.s) || (a.i - b.i)).map(x => x.d);
 
   const hitsAll = [];
-  items.forEach(it => hitsOf(it).hits.forEach(h => hitsAll.push({ it, h, nb: neighbors(h.hit, q) })));
+  docs.forEach(d => d.hits.forEach(h => hitsAll.push({ d, h, nb: neighbors(h.hit, q) })));
   buildColloc(hitsAll);
 
-  const shown = filter ? items.filter(it => bodyOf(it, q).n) : items;
+  const shown = filter ? docs.filter(d => bodyOf(d, q).n) : docs;
   if (!shown.length) { $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden'); return; }
 
   const [first, ...rest] = shown;
   const fb = bodyOf(first, q);
-  const flink = jumpLink((current.results[first.url] || {}).url || first.url, q);
   $('top').innerHTML = `
     <article class="topstory">
       <div class="kicker"><span class="badge">TOP</span>${metaLine(first)}</div>
-      <h2 class="toph"><a href="${esc(flink)}" target="_blank" rel="noopener">${mark(first.title, q)}</a></h2>
-      ${thumb(first, 'topimg')}
-      <div class="cols">${fb.html}</div>
-      <a class="go" href="${esc(flink)}" target="_blank" rel="noopener">看原文 ↗</a>
+      ${titleHtml(first, q, 'h2', 'toph')}
+      ${first.src === 'news' ? thumb(first, 'topimg') : ''}
+      <div class="${first.src === 'mtg' ? '' : 'cols'}">${fb.html}</div>
+      ${links(first, q)}
     </article>`;
 
   $('headsWrap').classList.toggle('hidden', !rest.length);
-  $('heads').innerHTML = rest.map((it, i) => {
-    const b = bodyOf(it, q);
-    const link = jumpLink((current.results[it.url] || {}).url || it.url, q);
+  $('heads').innerHTML = rest.map((d, i) => {
+    const b = bodyOf(d, q);
     return `<article class="headrow">
       <span class="num">${i + 2}</span>
       <div class="headmain">
-        ${metaLine(it)}
-        <h4 class="headh"><a href="${esc(link)}" target="_blank" rel="noopener">${mark(it.title, q)}</a></h4>
+        ${metaLine(d)}
+        ${titleHtml(d, q, 'h4', 'headh')}
         ${b.html}
-        <a class="go" href="${esc(link)}" target="_blank" rel="noopener">看原文 ↗</a>
+        ${links(d, q)}
       </div>
-      ${thumb(it, 'headimg')}
+      ${thumb(d, 'headimg')}
     </article>`;
   }).join('');
 }
 
 // 點開原文時，瀏覽器直接捲到關鍵字並標出來
 function jumpLink(u, q) {
-  if (/^https:\/\/news\.google\.com\//.test(u)) return u;
+  if (!u || /^https:\/\/news\.google\.com\//.test(u)) return u;
   const frag = ':~:text=' + encodeURIComponent(q).replace(/-/g, '%2D');
   return u.includes('#') ? u + frag : u + '#' + frag;
 }
@@ -656,6 +1005,11 @@ function fmtDate(d) {
   const x = new Date(d);
   return `${x.getMonth() + 1}月${x.getDate()}日`;
 }
+function fmtFull(d) {
+  if (!d) return '';
+  const m = String(d).match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+  return m ? `${m[1]}/${+m[2]}${m[3] ? '/' + +m[3] : ''}` : String(d);
+}
 
 /* ---------- 啟動 ---------- */
 (() => {
@@ -670,7 +1024,7 @@ loadSources(false);
 
 // 網址帶 ?q= 可直接搜尋（給 iOS 捷徑用）
 const preset = new URLSearchParams(location.search).get('q');
-if (preset) { $('q').value = preset; search(preset); }
+loadLocal().then(() => { if (preset) { $('q').value = preset; search(preset); } });
 </script>
 </body>
 </html>

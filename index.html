@@ -46,7 +46,7 @@
   .search input { flex: 1; min-width: 0; border: 0; outline: none; padding: 0 14px; font: 500 18px var(--sans); background: var(--field); color: var(--ink); }
   .search button { width: 76px; border: 0; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 15px; cursor: pointer; }
 
-  .segs { display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 12px; }
+  .segs { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); margin-top: 12px; }
   .seg { flex: 1 1 auto; min-width: 64px; padding: 11px 8px; border: 0; border-left: 1px solid var(--rule); background: transparent; font-size: 14px; cursor: pointer; }
   .seg:first-child { border-left: 0; }
   .seg.on { background: var(--ink); color: var(--paper); }
@@ -69,12 +69,18 @@
   .kicker { display: flex; align-items: center; gap: 8px; }
   .badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 2px 6px; }
   .meta { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
-  .toph { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 24px; line-height: 1.45; }
+  .toph { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 22px; line-height: 1.45; background: var(--pill); padding: 8px 12px; }
   .toph a, .headh a { text-decoration: none; }
-  .topimg { aspect-ratio: 16 / 9; background: repeating-linear-gradient(135deg, var(--ph1) 0 10px, var(--ph2) 10px 20px); overflow: hidden; }
+  .topimg { width: 40%; flex: 0 0 40%; aspect-ratio: 4 / 3; background: repeating-linear-gradient(135deg, var(--ph1) 0 10px, var(--ph2) 10px 20px); overflow: hidden; }
   .topimg img, .headimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cols { column-count: 2; column-gap: 18px; column-rule: 1px solid var(--hair); }
   @media (max-width: 360px) { .cols { column-count: 1; } }
+  .media { display: flex; gap: 12px; align-items: flex-start; }
+  .media > .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 18px 0 4px; }
+  .pager button { min-width: 40px; height: 40px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: 15px var(--sans); cursor: pointer; }
+  .pager button.on { background: var(--ink); color: var(--paper); }
+  .pager button:disabled { opacity: .3; cursor: default; }
   .hit { margin: 0 0 10px; font: 15px/1.9 var(--sans); text-align: justify; break-inside: avoid; cursor: pointer; }
   .ctx { display: none; color: var(--sub); font-size: 13px; }
   .hit.open .ctx { display: block; }
@@ -103,9 +109,9 @@
   .headrow { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
   .num { font-family: var(--serif); font-size: 22px; font-weight: 800; width: 24px; flex: 0 0 24px; line-height: 1.2; }
   .headmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .headh { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.5; }
+  .headh { margin: 0; font-family: var(--serif); font-size: 17px; line-height: 1.5; background: var(--pill); padding: 6px 10px; }
   .headmain .hit { font-size: 14px; margin: 0; }
-  .headimg { width: 76px; height: 76px; flex: 0 0 76px; background: repeating-linear-gradient(135deg, var(--ph1) 0 8px, var(--ph2) 8px 16px); overflow: hidden; }
+  .headimg { width: 84px; height: 84px; flex: 0 0 84px; background: repeating-linear-gradient(135deg, var(--ph1) 0 8px, var(--ph2) 8px 16px); overflow: hidden; }
 
   .more { text-align: center; margin: 22px 0; font-size: 13px; color: var(--sub); }
 
@@ -242,13 +248,14 @@
   <section class="heads hidden" id="headsWrap">
     <h3>RESULTS</h3>
     <div id="heads"></div>
+    <div class="pager" id="pager"></div>
   </section>
 
   <div class="more hidden" id="more"></div>
 </div>
 
 <script>
-const VERSION = 'v3.0.0';
+const VERSION = 'v3.1.0';
 document.getElementById('ver').textContent = VERSION;
 
 const $ = id => document.getElementById(id);
@@ -264,6 +271,9 @@ let cat = '', days = 0;
 let current = { q: '', items: [], results: {}, docs: {} };   // docs[src] = [doc]
 let filter = null;
 let runId = 0;
+let page = 1;            // 一頁 10 筆
+const PER = 10;
+let order = new Map();   // 排好的順序一旦出現就固定，不再跳動
 let LOCAL = null;   // 本機資料 {version, meetings:[{id,name,date,dept,entries}]}
 
 const AGGREGATORS = [
@@ -372,7 +382,7 @@ function renderCats() {
   const cs = categories();
   if (cat && !cs.includes(cat)) cat = '';
   $('cats').innerHTML = ['', ...cs].map(c =>
-    `<button class="seg${c === cat ? ' on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : '全部新聞'}</button>`).join('');
+    `<button class="seg${c === cat ? ' on' : ''}" data-cat="${esc(c)}">${c ? esc(c) : '全部來源'}</button>`).join('');
   $('catList').innerHTML = cs.map(c => `<option value="${esc(c)}">`).join('');
 }
 
@@ -539,7 +549,7 @@ $('filters').addEventListener('click', e => {
     renderCats();
     if (current.q) search(current.q);
   } else if (b.dataset.days !== undefined) {
-    days = +b.dataset.days;
+    days = +b.dataset.days; page = 1;
     document.querySelectorAll('[data-days]').forEach(x => x.classList.toggle('on', x === b));
     store.set('ny_days', days);
     render();
@@ -576,7 +586,7 @@ function showProg() {
 async function search(q) {
   const id = ++runId;
   current = { q, items: [], results: {}, docs: {} };
-  filter = null;
+  filter = null; page = 1; order = new Map();
   Object.keys(prog).forEach(k => delete prog[k]);
   Object.keys(errs).forEach(k => delete errs[k]);
   pushHistory(q);
@@ -843,7 +853,7 @@ function buildColloc(hitsAll) {
         : `<span style="opacity:.45">${esc(current.q)}</span>${esc(w)}<b>${c}</b>`;
       b.onclick = () => {
         filter = (filter && filter.side === side && filter.word === w) ? null : { side, word: w };
-        render();
+        page = 1; render();
       };
       box.appendChild(b);
     });
@@ -864,7 +874,9 @@ function newsDocs() {
       hits = [{ prev: '', hit: it.desc, next: '' }];
       fromDesc = true;
     }
-    return { src: 'news', key: 'n:' + it.url, it, r, title: it.title, date: it.date,
+    const cut = /(…|\.\.\.)$/.test(it.title || '');
+    const title = (r && r.title && (cut || !it.title)) ? r.title : it.title;
+    return { src: 'news', key: 'n:' + it.url, it, r, title, date: it.date, major: isMajor(it, r),
       link: (r && r.url) || it.url, meta: `${it.source}｜${fmtDate(it.date)}`, fav: it.url,
       hits, fromDesc, loaded: !!r && !r.pending, pending: r && r.pending, image: (r && r.image) || it.image || '' };
   });
@@ -878,6 +890,18 @@ function allDocs() {
   return out;
 }
 
+// 大媒體：排在前面
+const MAJOR_HOSTS = ['nikkei.com', 'yomiuri.co.jp', 'asahi.com', 'mainichi.jp', 'sankei.com', 'nhk.or.jp',
+  'kyodonews.jp', 'jiji.com', 'bloomberg.com', 'bloomberg.co.jp', 'reuters.com', 'toyokeizai.net', 'diamond.jp'];
+const MAJOR_NAMES = /日本経済新聞|日経|読売|朝日新聞|毎日新聞|産経|NHK|共同通信|時事|ブルームバーグ|Bloomberg|ロイター|Reuters|東洋経済|ダイヤモンド/;
+function isMajor(it, r) {
+  const u = (r && r.url) || it.url || '';
+  let h = '';
+  try { h = new URL(u).hostname.replace(/^www\./, ''); } catch {}
+  if (h && h !== 'news.google.com' && MAJOR_HOSTS.some(x => h === x || h.endsWith('.' + x))) return true;
+  return MAJOR_NAMES.test(it.source || '');
+}
+
 // 關聯性分數：例句數、標題有沒有這個字、是不是完全一致、會議資料優先
 function score(d, k) {
   const n = Math.min(d.hits.length, 5);
@@ -886,6 +910,7 @@ function score(d, k) {
   if (d.src === 'mtg') s += 6 + Math.min(d.exact || 0, 3) * 4;
   if (d.src === 'wiki') s += (t === k ? 10 : 0) - (n ? 0 : 2);
   if (d.src === 'news' && !d.loaded) s += 0.5;
+  if (d.major) s += 8;
   if (d.loaded && !n) s -= 4;
   if (d.date && Date.now() - new Date(d.date) < 365 * 864e5) s += 1;
   return s;
@@ -941,42 +966,72 @@ function render() {
   const q = current.q.normalize('NFKC');
   if (!q) return;
   const now = Date.now();
-  let docs = allDocs().filter(d => !days || !d.date || (now - new Date(d.date)) <= days * 864e5);
-  docs = docs.map((d, i) => ({ d, i, s: score(d, q) })).sort((a, b) => (b.s - a.s) || (a.i - b.i)).map(x => x.d);
+  let all = allDocs();
+  // 第一次出現就決定位置：同一批依分數排，之後只往後接，不再重排
+  const fresh = all.filter(d => !order.has(d.key))
+    .map((d, i) => ({ d, i, s: score(d, q) })).sort((a, b) => (b.s - a.s) || (a.i - b.i));
+  fresh.forEach(x => order.set(x.d.key, order.size));
+  let docs = all.filter(d => !days || !d.date || (now - new Date(d.date)) <= days * 864e5)
+    .sort((a, b) => order.get(a.key) - order.get(b.key));
 
   const hitsAll = [];
   docs.forEach(d => d.hits.forEach(h => hitsAll.push({ d, h, nb: neighbors(h.hit, q) })));
   buildColloc(hitsAll);
 
   const shown = filter ? docs.filter(d => bodyOf(d, q).n) : docs;
-  if (!shown.length) { $('top').innerHTML = ''; $('heads').innerHTML = ''; $('headsWrap').classList.add('hidden'); return; }
+  if (!shown.length) { $('top').innerHTML = ''; $('heads').innerHTML = ''; $('pager').innerHTML = ''; $('headsWrap').classList.add('hidden'); return; }
 
-  const [first, ...rest] = shown;
-  const fb = bodyOf(first, q);
-  $('top').innerHTML = `
-    <article class="topstory">
-      <div class="kicker"><span class="badge">TOP</span>${metaLine(first)}</div>
-      ${titleHtml(first, q, 'h2', 'toph')}
-      ${first.src === 'news' ? thumb(first, 'topimg') : ''}
-      <div class="${first.src === 'mtg' ? '' : 'cols'}">${fb.html}</div>
-      ${links(first, q)}
-    </article>`;
+  const pages = Math.ceil(shown.length / PER);
+  if (page > pages) page = pages;
+  const slice = shown.slice((page - 1) * PER, page * PER);
+  const base = (page - 1) * PER;
 
-  $('headsWrap').classList.toggle('hidden', !rest.length);
-  $('heads').innerHTML = rest.map((d, i) => {
+  let rest = slice;
+  if (page === 1) {
+    const first = slice[0];
+    rest = slice.slice(1);
+    const fb = bodyOf(first, q);
+    const img = first.src === 'news' ? thumb(first, 'topimg') : '';
+    const body = `<div class="${first.src === 'mtg' || img ? '' : 'cols'}">${fb.html}</div>`;
+    $('top').innerHTML = `
+      <article class="topstory">
+        <div class="kicker"><span class="badge">TOP</span>${metaLine(first)}</div>
+        ${titleHtml(first, q, 'h2', 'toph')}
+        ${img ? `<div class="media">${img}<div class="txt">${body}</div></div>` : body}
+        ${links(first, q)}
+      </article>`;
+  } else {
+    $('top').innerHTML = '';
+  }
+
+  $('headsWrap').classList.toggle('hidden', !rest.length && pages < 2);
+  $('heads').innerHTML = rest.map(d => {
     const b = bodyOf(d, q);
+    const n = base + slice.indexOf(d) + 1;
+    const img = thumb(d, 'headimg');
     return `<article class="headrow">
-      <span class="num">${i + 2}</span>
+      <span class="num">${n}</span>
       <div class="headmain">
         ${metaLine(d)}
         ${titleHtml(d, q, 'h4', 'headh')}
-        ${b.html}
+        ${img ? `<div class="media">${img}<div class="txt">${b.html}</div></div>` : b.html}
         ${links(d, q)}
       </div>
-      ${thumb(d, 'headimg')}
     </article>`;
   }).join('');
+
+  $('pager').innerHTML = pages < 2 ? '' :
+    `<button data-pg="${page - 1}"${page === 1 ? ' disabled' : ''} aria-label="上一頁">‹</button>` +
+    Array.from({ length: pages }, (_, i) => `<button data-pg="${i + 1}"${i + 1 === page ? ' class="on"' : ''}>${i + 1}</button>`).join('') +
+    `<button data-pg="${page + 1}"${page === pages ? ' disabled' : ''} aria-label="下一頁">›</button>`;
 }
+
+$('pager').addEventListener('click', e => {
+  const b = e.target.closest('button[data-pg]'); if (!b || b.disabled) return;
+  page = +b.dataset.pg;
+  render();
+  $('top').innerHTML ? $('top').scrollIntoView({ block: 'start' }) : $('headsWrap').scrollIntoView({ block: 'start' });
+});
 
 // 點開原文時，瀏覽器直接捲到關鍵字並標出來
 function jumpLink(u, q) {

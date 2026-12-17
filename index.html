@@ -255,7 +255,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.1.0';
+const VERSION = 'v3.1.1';
 document.getElementById('ver').textContent = VERSION;
 
 const $ = id => document.getElementById(id);
@@ -638,18 +638,19 @@ function searchMeetings(q) {
 
 /* 新聞（Worker＋Apps Script） */
 async function searchNews(q, id) {
-  if (!API) { errs.news = '先在設定填 Worker 網址'; return; }
+  if (!API) { errs.news = '先在設定填 Worker 網址'; current.newsReady = true; return; }
   prog.news = '找新聞中…'; showProg();
   let data;
   try {
     const r = await fetch(`${API}/news/list?q=${encodeURIComponent(q)}${cat ? '&cat=' + encodeURIComponent(cat) : ''}`);
     data = await r.json();
-  } catch { prog.news = ''; errs.news = '連不到 Worker'; showProg(); return; }
+  } catch { prog.news = ''; errs.news = '連不到 Worker'; showProg(); if (id === runId) { current.newsReady = true; render(); } return; }
   if (id !== runId) return;
-  if (data.error) { prog.news = ''; errs.news = data.error; showProg(); return; }
+  current.newsReady = true;
+  if (data.error) { prog.news = ''; errs.news = data.error; showProg(); render(); return; }
 
   current.items = data.items || [];
-  if (!current.items.length) { prog.news = ''; showProg(); return; }
+  if (!current.items.length) { prog.news = ''; showProg(); render(); return; }
   render();
 
   let i = 0, done = 0;
@@ -890,6 +891,9 @@ function allDocs() {
   return out;
 }
 
+// 來源順序：會議 → 新聞 → 國會 → Wikipedia
+const SRC_RANK = { mtg: 0, news: 1, kokkai: 2, wiki: 3 };
+
 // 大媒體：排在前面
 const MAJOR_HOSTS = ['nikkei.com', 'yomiuri.co.jp', 'asahi.com', 'mainichi.jp', 'sankei.com', 'nhk.or.jp',
   'kyodonews.jp', 'jiji.com', 'bloomberg.com', 'bloomberg.co.jp', 'reuters.com', 'toyokeizai.net', 'diamond.jp'];
@@ -966,13 +970,15 @@ function render() {
   const q = current.q.normalize('NFKC');
   if (!q) return;
   const now = Date.now();
+  // 新聞清單還沒回來前，先不放國會和 Wikipedia，免得新聞到了又把它們往下擠
   let all = allDocs();
+  if (isOn('news') && !current.newsReady) all = all.filter(d => d.src === 'mtg' || d.src === 'news');
   // 第一次出現就決定位置：同一批依分數排，之後只往後接，不再重排
   const fresh = all.filter(d => !order.has(d.key))
     .map((d, i) => ({ d, i, s: score(d, q) })).sort((a, b) => (b.s - a.s) || (a.i - b.i));
   fresh.forEach(x => order.set(x.d.key, order.size));
   let docs = all.filter(d => !days || !d.date || (now - new Date(d.date)) <= days * 864e5)
-    .sort((a, b) => order.get(a.key) - order.get(b.key));
+    .sort((a, b) => (SRC_RANK[a.src] - SRC_RANK[b.src]) || (order.get(a.key) - order.get(b.key)));
 
   const hitsAll = [];
   docs.forEach(d => d.hits.forEach(h => hitsAll.push({ d, h, nb: neighbors(h.hit, q) })));
